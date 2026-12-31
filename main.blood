@@ -1,0 +1,561 @@
+namespace nightfall
+
+// Film time is absolute. No phase depends on the direction of playback.
+@derive(Copy, std.Json)
+struct Pose {
+    lean: f64 = 2.0, turn: f64 = 0.0, nod: f64 = 0.0,
+    la: f64 = -9.0, lb: f64 = 7.0, ra: f64 = -9.0, rb: f64 = 7.0,
+    lt: f64 = 8.0, lk: f64 = -3.0, rt: f64 = 2.0, rk: f64 = -9.0,
+    spread: f64 = 0.07, flare: f64 = 0.05
+}
+@derive(Copy, std.Json)
+struct Frame {
+    t: f64, shot: i64 = 0, x: f64 = 0.0, y: f64 = 0.0, size: f64 = 0.0,
+    yaw: f64 = 0.0, pitch: f64 = 0.0, roll: f64 = 0.0,
+    zoom: f64 = 1.0, pan: f64 = 0.0, rise: f64 = 0.0,
+    wind: f64 = 0.0, trail: f64 = 0.0, light: f64 = 1.0,
+    action: f64 = 0.0, shake: f64 = 0.0, pose: Pose = Pose {},
+    cut: i64 = 0, k: i64 = 0, lens: f64 = 1.0, cx: f64 = 960.0, cy: f64 = 540.0,
+    tilt: f64 = 0.0, persp: f64 = 0.0
+}
+
+// One line of the edit. The film runs at 144 beats per minute, so a beat is
+// exactly ten frames. a to b is scene time, which can run fast or slow. With
+// a hit, scene time reaches 'at' on that frame, then eases away by 'curve'.
+// A following camera reads cx and cy in body heights from the hero's pelvis.
+@derive(std.Json)
+struct Cut {
+    name: str, n: i64, a: f64, b: f64,
+    at: f64 = 0.0, hit: i64 = -1, curve: f64 = 1.0,
+    lens: f64 = 1.1, push: f64 = 0.0, snap: f64 = 1.0,
+    follow: bool = false, cx: f64 = 960.0, cy: f64 = 540.0, dx: f64 = 0.0, dy: f64 = 0.0,
+    tilt: f64 = 0.0, swing: f64 = 0.0, persp: f64 = 0.0,
+    ink: i64 = 0, tone: i64 = 0, flash: f64 = 0.0, burst: f64 = 0.0, streak: f64 = 0.0,
+    angle: f64 = 0.0, whip: f64 = 0.0, storm: i64 = -1, word: str = "", dark: bool = false
+}
+
+fn edit() -> Vec<Cut> {
+    [
+        // The roof
+        Cut { name: "vigil", n: 40, a: 0.30, b: 2.20, lens: 1.80, push: -0.70, snap: 3.0, cx: 1130.0, cy: 360.0, dx: -170.0, dy: 180.0, tilt: -7.0, swing: 5.0, storm: 20 },
+        Cut { name: "cape", n: 20, a: 4.45, b: 5.55, lens: 1.18, push: 0.10, follow: true, cx: -0.12, cy: 0.42, tilt: 8.0, swing: -5.0, streak: 0.5, angle: 172.0 },
+        Cut { name: "crest", n: 10, a: 6.22, b: 6.46, lens: 1.70, push: 0.25, follow: true, cx: 0.10, cy: 0.52, tilt: -10.0, swing: 4.0 },
+        Cut { name: "ignite", n: 30, a: 6.50, at: 6.84, hit: 10, b: 7.55, lens: 1.16, push: 0.50, snap: 1.4, follow: true, cx: 0.0, cy: 0.84, tilt: 5.0, swing: -5.0, flash: 0.30, whip: 1.0 },
+        Cut { name: "target", n: 20, a: 8.20, b: 9.50, lens: 1.03, push: 2.00, snap: 0.42, cx: 960.0, cy: 540.0, dx: 60.0, dy: 215.0, tilt: -2.0, whip: 1.0 },
+        Cut { name: "guard-red", n: 10, a: 40.0, b: 40.42, lens: 1.14, push: 0.10, tilt: 6.0, persp: 0.22 },
+        Cut { name: "guard-olive", n: 10, a: 41.0, b: 41.42, lens: 1.14, push: 0.10, tilt: -6.0, persp: 0.22 },
+        // The leap
+        Cut { name: "coil", n: 15, a: 11.10, b: 11.55, lens: 1.95, push: 0.30, follow: true, cx: 0.10, cy: 0.18, tilt: -9.0, swing: 3.0 },
+        Cut { name: "moon", n: 30, a: 43.0, b: 44.25, lens: 1.12, push: 0.10, tilt: 5.0, swing: -8.0, streak: 0.35, angle: 158.0 },
+        Cut { name: "dive", n: 20, a: 45.0, b: 45.83, lens: 1.22, tilt: -8.0, swing: 14.0, persp: 0.42, burst: 1.0 },
+        Cut { name: "look-up", n: 10, a: 42.0, b: 42.42, lens: 1.14, push: 0.40, snap: 2.0, tilt: 5.0, persp: 0.22 },
+        Cut { name: "land", n: 45, a: 13.78, at: 14.0, hit: 5, b: 14.86, curve: 1.7, lens: 1.55, push: -0.42, snap: 2.0, cx: 1010.0, cy: 700.0, dx: -50.0, dy: -140.0, tilt: 5.0, swing: -5.0, ink: 3, tone: 0, flash: 0.35, burst: 0.8, word: "THOOM!" },
+        Cut { name: "rise", n: 20, a: 14.95, b: 15.95, lens: 1.40, push: 0.35, follow: true, cx: 0.0, cy: 0.42, tilt: -6.0, swing: 4.0, storm: 10 },
+        // Up and in
+        Cut { name: "aim", n: 10, a: 46.0, b: 46.42, lens: 1.16, tilt: 7.0, persp: 0.46, hit: 3, at: 46.12, flash: 0.22 },
+        Cut { name: "reel", n: 30, a: 16.95, b: 18.40, lens: 1.35, push: 0.10, follow: true, cx: 0.10, cy: 0.30, tilt: 8.0, swing: -13.0, streak: 0.9, angle: 96.0, whip: 1.0 },
+        Cut { name: "skylight", n: 25, a: 18.42, at: 18.86, hit: 20, b: 18.99, lens: 1.16, push: 0.12, cy: 480.0, dy: 60.0, tilt: -5.0, swing: 4.0, streak: 0.5, angle: 90.0 },
+        // The warehouse
+        Cut { name: "aisle", n: 30, a: 19.25, b: 21.30, lens: 1.10, push: 0.14, cy: 600.0, tilt: -4.0, swing: 4.0 },
+        Cut { name: "weapon", n: 15, a: 21.52, b: 22.12, lens: 1.70, push: 0.12, cx: 960.0, cy: 560.0, tilt: -7.0, swing: 2.0 },
+        Cut { name: "case", n: 10, a: 22.18, at: 22.36, hit: 5, b: 22.50, lens: 1.75, cx: 950.0, cy: 650.0, tilt: 6.0 },
+        Cut { name: "lights-out", n: 10, a: 47.0, b: 47.42, lens: 1.12, tilt: -3.0 },
+        Cut { name: "notice", n: 15, a: 22.80, b: 23.50, lens: 1.14, push: 0.26, cx: 960.0, cy: 470.0, tilt: 7.0, swing: -2.0, dark: true },
+        Cut { name: "eyes", n: 30, a: 23.75, at: 24.36, hit: 15, b: 24.62, lens: 1.16, push: 1.70, snap: 1.3, follow: true, cx: -0.20, cy: 0.70, tilt: -7.0, swing: 7.0, flash: 0.25, dark: true, whip: 1.0 },
+        Cut { name: "drop", n: 15, a: 25.60, b: 25.97, lens: 1.22, tilt: 9.0, swing: 3.0, streak: 1.0, angle: 90.0, dark: true },
+        // The fight
+        Cut { name: "floor", n: 25, a: 26.30, at: 26.49, hit: 10, b: 26.80, curve: 1.3, lens: 1.50, push: -0.12, cx: 690.0, cy: 610.0, tilt: -7.0, swing: 4.0, ink: 2, tone: 0, flash: 0.25, burst: 0.7, dark: true },
+        Cut { name: "swing", n: 10, a: 27.06, b: 27.33, lens: 1.45, push: 0.20, cx: 960.0, cy: 420.0, tilt: 9.0, swing: -4.0, dark: true },
+        Cut { name: "block", n: 20, a: 27.33, at: 27.425, hit: 5, b: 27.62, curve: 1.4, lens: 1.95, push: 0.15, cx: 830.0, cy: 350.0, tilt: 6.0, swing: -3.0, ink: 3, tone: 1, flash: 0.30, burst: 0.9, word: "KRANG!", dark: true },
+        Cut { name: "glare", n: 5, a: 57.0, b: 57.20, lens: 1.16, push: 0.10, tilt: -5.0, persp: 0.15, burst: 0.6 },
+        Cut { name: "wind-up", n: 10, a: 27.64, b: 27.91, lens: 1.60, push: 0.25, cx: 850.0, cy: 470.0, tilt: -9.0, swing: 2.0, dark: true },
+        Cut { name: "hit", n: 20, a: 27.935, at: 27.935, hit: 0, b: 28.32, curve: 1.5, lens: 1.95, push: -0.70, snap: 1.4, cx: 960.0, cy: 470.0, dx: 60.0, dy: 60.0, tilt: 8.0, swing: -6.0, ink: 4, tone: 2, flash: 0.30, burst: 1.0, word: "WHAM!", dark: true },
+        Cut { name: "crash", n: 10, a: 28.36, b: 28.76, lens: 1.60, cx: 1480.0, cy: 760.0, tilt: 5.0, dark: true, whip: 1.0 },
+        // The odds
+        Cut { name: "panels", n: 40, a: 48.0, b: 49.6, lens: 1.02, dark: true },
+        Cut { name: "charge-hood", n: 10, a: 50.0, b: 50.42, lens: 1.22, tilt: -8.0, swing: 3.0, persp: 0.36, burst: 0.8, dark: true },
+        Cut { name: "charge-olive", n: 10, a: 51.0, b: 51.42, lens: 1.22, tilt: 8.0, swing: -3.0, persp: 0.36, burst: 0.8, dark: true },
+        Cut { name: "turn", n: 10, a: 52.0, b: 52.42, lens: 1.14, push: 0.14, tilt: -5.0, persp: 0.28, streak: 0.6, angle: 180.0, dark: true },
+        Cut { name: "standoff", n: 30, a: 28.82, b: 29.85, lens: 1.42, push: -0.32, snap: 1.5, cy: 560.0, tilt: 5.0, swing: -4.0, dark: true },
+        Cut { name: "stare", n: 10, a: 57.3, b: 57.70, lens: 1.20, push: 0.55, snap: 1.6, cx: 940.0, cy: 520.0, tilt: 4.0, swing: -4.0, persp: 0.15, burst: 0.5 },
+        Cut { name: "splash-page", n: 40, a: 54.0, at: 54.9, hit: 20, b: 55.0, lens: 1.42, push: -0.28, snap: 2.0, cy: 520.0, tilt: -8.0, swing: 5.0, persp: 0.24, ink: 20, tone: 3, burst: 1.0, dark: true }
+    ]
+}
+
+fn unit(x: f64) -> f64 { if x < 0.0 { 0.0 } else if x > 1.0 { 1.0 } else { x } }
+fn lerp(a: f64, b: f64, u: f64) -> f64 { a + (b-a)*u }
+fn ramp(t: f64, a: f64, b: f64) -> f64 { unit((t-a)/(b-a)) }
+fn ease(t: f64, a: f64, b: f64) -> f64 {
+    let u = ramp(t,a,b)
+    u*u*(3.0-2.0*u)
+}
+fn cosd(a: f64) -> f64 { std.f64.cos(a*0.01745329252) }
+fn sind(a: f64) -> f64 { std.f64.sin(a*0.01745329252) }
+fn higher(a: f64, b: f64) -> f64 { if a > b { a } else { b } }
+
+// Pelvis height above the lowest contact, in body units. The renderer uses
+// the same thigh, shin, sole and knee sizes, so planted feet stay planted.
+fn stand(p: Pose) -> f64 {
+    let left = higher(0.447*cosd(p.lt)+0.45*cosd(p.lk)+0.082, 0.447*cosd(p.lt)+0.10)
+    let right = higher(0.447*cosd(p.rt)+0.45*cosd(p.rk)+0.082, 0.447*cosd(p.rt)+0.10)
+    higher(left,right)
+}
+fn blend(a: Pose, b: Pose, u: f64) -> Pose {
+    Pose { lean: lerp(a.lean,b.lean,u), turn: lerp(a.turn,b.turn,u), nod: lerp(a.nod,b.nod,u),
+        la: lerp(a.la,b.la,u), lb: lerp(a.lb,b.lb,u), ra: lerp(a.ra,b.ra,u), rb: lerp(a.rb,b.rb,u),
+        lt: lerp(a.lt,b.lt,u), lk: lerp(a.lk,b.lk,u), rt: lerp(a.rt,b.rt,u), rk: lerp(a.rk,b.rk,u),
+        spread: lerp(a.spread,b.spread,u), flare: lerp(a.flare,b.flare,u) }
+}
+
+fn direct(t: f64) -> Frame {
+    let f = Frame { t }
+    let breath = std.f64.sin(t*2.65)
+    let rest = Pose { lean: 1.2+breath, turn: -4.0, nod: 4.0 + breath, ra: -12.0, rb: 6.0 }
+    let coil = Pose { lean: 42.0, nod: -30.0, la: 20.0, lb: 34.0, ra: -63.0, rb: -38.0,
+                      lt: 85.0, lk: -25.0, rt: 14.0, rk: -107.0, spread: 0.13, flare: 0.08 }
+    let flight = Pose { lean: 56.0, nod: -24.0, la: -50.0, lb: -25.0, ra: 111.0, rb: 125.0,
+                        lt: 2.0, lk: -67.0, rt: 95.0, rk: 12.0, spread: 0.08, flare: 0.16 }
+    let dive = Pose { lean: 34.0, nod: -3.0, la: 108.0, lb: 140.0, ra: 24.0, rb: 45.0,
+                      lt: 106.0, lk: 5.0, rt: 0.0, rk: -41.0, spread: 0.13, flare: 0.14 }
+    if t < 8.0 {
+        let drift = ramp(t,0.0,6.0)
+        let orbit = ease(t,3.45,7.60)
+        let close = ease(t,4.55,7.96)
+        let stare = ease(t,6.35,7.36)
+        f.x = 1160.0 - 210.0*orbit - 145.0*std.f64.sin(3.141593*orbit)
+        f.size = 418.0 + 192.0*drift + 1360.0*close
+        f.y = 548.0 + 246.0*drift + 1400.0*close
+        f.yaw = 163.0 + 9.0*drift - 156.0*orbit
+        f.pitch = -6.0 + close*9.0
+        f.zoom = 1.08 + 0.14*drift + 0.38*close
+        f.pan = -65.0 + 170.0*drift - 1580.0*orbit
+        f.rise = 45.0 - 155.0*close
+        f.wind = 0.91 + 0.16*std.f64.sin(t*2.8)
+        f.trail = 0.44
+        f.pose = Pose { nod: 6.0-10.0*stare, turn: 8.0-15.0*stare, ..rest }
+        f.light = 0.16+0.84*ease(t,6.64,6.98)
+    } else if t < 11.0 {
+        f.shot = 1
+        let a = ease(t,8.0,11.5)
+        f.zoom = 1.02 + 0.25*a
+        f.pan = 8.0+42.0*a
+        f.rise = -5.0-91.0*a
+        f.size = 1380.0 + 110.0*a
+        f.x = 210.0 - 540.0*a
+        f.y = 1520.0 + 220.0*a
+        f.yaw = 145.0
+        f.wind = 0.57
+        f.pose = Pose { turn: -9.0, nod: 12.0+5.0*a, ..rest }
+        f.action = a
+    } else if t < 13.5 {
+        f.shot = 2
+        let load = ease(t,11.0,11.48)
+        let launch = ease(t,11.48,11.87)
+        let u = ramp(t,11.52,13.5)
+        f.pose = blend(blend(blend(rest,coil,load),flight,launch),dive,ease(t,12.1,13.49))
+        f.x = 527.0+715.0*ease(t,11.5,13.5)
+        // Crouch over planted feet, then one ballistic arc from that height.
+        let deck = 943.0 - 337.0*stand(blend(rest,coil,load))
+        f.y = deck - 1035.0*u + 911.0*u*u
+        f.size = 337.0 + 178.0*ease(t,11.98,13.5)
+        f.yaw = 79.0-52.0*u
+        f.zoom = 1.36 + 0.76*u
+        f.pan = 235.0 - u*1140.0
+        f.rise = 125.0 + 60.0*launch - 585.0*u*u
+        f.wind = 0.46 - 1.18*launch
+        f.trail = 0.35 + 1.5*launch + 0.62*u
+        f.action = u
+    } else if t < 16.25 {
+        f.shot = 3
+        let drop = ramp(t,13.5,14.0)
+        let up = ease(t,14.51,15.99)
+        f.x = 948.0 + 110.0*drop - 65.0*up
+        f.size = 364.0 + up*48.0
+        f.yaw = -49.0 + 35.0*up
+        f.pose = blend(blend(dive,coil,ease(t,13.93,14.19)),Pose { turn: -36.0, nod: -26.0, ..rest },up)
+        f.y = lerp(-420.0, 966.0-f.size*stand(f.pose), drop*drop)
+        f.wind = 0.32
+        f.trail = 0.22 + (1.0-ease(t,14.04,14.7))*2.3
+        f.zoom = 1.56+0.29*up
+        f.rise = -117.0+51.0*up
+        f.pan = -120.0
+        f.shake = 22.0*drop*(1.0-ease(t,14.0,14.40))
+        f.action = ease(t,13.99,14.41)
+    } else if t < 18.42 {
+        f.shot = 4
+        let aim = ease(t,16.25,16.65)
+        let lift = std.f64.pow(ramp(t,16.97,18.34),1.55)
+        f.action = ease(t,16.56,16.86)
+        f.size = 365.0 - 136.0*lift
+        f.pose = blend(Pose { nod: -28.0, ..rest },Pose { lean: -14.0, nod: -24.0, la: -18.0, lb: 43.0,
+              ra: 147.0, rb: 148.0, lt: 48.0*lift, lk: -28.0*lift, rt: -9.0, rk: -52.0*lift },aim)
+        f.yaw = 64.0
+        f.wind = -0.51
+        f.trail = 0.40
+        f.zoom = 1.22 + 0.36*lift
+        f.rise = 104.0 + 209.4*lift
+        f.pan = -108.0
+        // The reel ends with the raised glove at the roof anchor, which sits
+        // at (0.57, 0.082) of the yard painting in stage.js.
+        let anchor_x = 0.5*(1920.0-1920.0*f.zoom)+f.pan+1094.4*f.zoom
+        let anchor_y = 0.5*(1080.0-1080.0*f.zoom)+f.rise+88.56*f.zoom
+        f.x = lerp(605.0, anchor_x-68.0, lift)
+        f.y = lerp(1034.0-365.0*stand(f.pose), anchor_y+262.0, lift)
+    } else if t < 19.0 {
+        f.shot = 5
+        f.action = ramp(t,18.42,19.0)
+        // Down through the open skylight on the line, then onto the high beam.
+        let slide = ramp(t,18.42,18.86)
+        let settle = ease(t,18.80,18.98)
+        f.size = 330.0+22.0*f.action
+        f.x = 968.0-18.0*f.action
+        f.yaw = -58.0
+        f.pitch = -5.0
+        f.pose = blend(Pose { lean: 5.0, nod: 16.0, la: -16.0, lb: 26.0, ra: 158.0, rb: 171.0,
+              lt: 34.0, lk: -34.0, rt: 6.0, rk: -40.0, spread: 0.09 },coil,settle)
+        f.y = lerp(212.0, 836.0-f.size*stand(f.pose), slide*slide)
+        f.zoom = 2.18
+        f.rise = 640.0-60.0*f.action
+        f.wind = 0.22
+        f.trail = 0.40+1.05*(1.0-settle)
+        f.shake = 9.0*ease(t,18.82,18.86)*(1.0-ease(t,18.86,19.0))
+    } else if t < 22.75 {
+        f.shot = 6
+        let dolly = ramp(t,19.0,21.50)
+        f.zoom = 1.01+0.33*dolly
+        f.rise = -140.0*dolly
+        f.pan = 0.0-40.0*dolly
+        f.action = ease(t,19.68,22.42)
+        if t >= 21.50 {
+            f.shot = 7
+            f.zoom = 1.98
+            f.rise = -337.0
+        }
+    } else if t < 23.67 {
+        f.shot = 8
+        f.action = ease(t,22.78,23.45)
+        f.zoom = 2.35+0.20*f.action
+        f.pan = -425.0
+        f.rise = 320.0
+    } else if t < 26.0 {
+        f.shot = 9
+        let a = ease(t,23.67,25.7)
+        let leap = ramp(t,25.62,26.0)
+        f.size = 421.0 + 147.0*a
+        f.x = 1060.0-100.0*a-240.0*leap
+        f.y = 772.0+86.0*a-0.492*f.size + 870.0*leap*leap
+        f.yaw = -52.0+22.0*a
+        f.pitch = -13.0
+        f.wind = 0.62
+        f.trail = 0.32+leap*1.72
+        f.light = 0.14 + 0.86*ease(t,24.13,24.46)
+        f.pose = blend(Pose { nod: -8.0-12.0*a, turn: 14.0, ..coil },dive,leap)
+        f.zoom = 2.1+0.50*a
+        f.rise = 550.0+125.0*a
+        f.pan = -215.0
+        f.action = a
+    } else if t < 28.79 {
+        f.shot = 10
+        let drop = ramp(t,26.0,26.49)
+        let land = ease(t,26.35,26.63)
+        let rise = ease(t,26.56,27.10)
+        let block = ease(t,27.02,27.43)
+        let hit = ease(t,27.62,27.94)
+        let turn = ease(t,27.98,28.68)
+        let guard = Pose { lean: 12.0, nod: -8.0, la: 20.0, lb: 103.0, ra: -26.0, rb: 66.0,
+                           lt: 48.0, lk: -8.0, rt: -13.0, rk: -38.0, spread: 0.11 }
+        let parry = Pose { la: 64.0, lb: 145.0, ra: 13.0, rb: 62.0, lean: 4.0, ..guard }
+        let strike = Pose { la: 8.0, lb: 77.0, ra: 88.0, rb: 91.0, lean: 23.0, ..guard }
+        f.pose = blend(blend(blend(blend(blend(dive,coil,land),guard,rise),parry,block),strike,hit),guard,turn)
+        f.yaw = 68.0 + 22.0*hit - 48.0*turn
+        f.size = 375.0
+        f.x = 358.0 + 176.0*drop + 152.0*block + 38.0*hit - 26.0*turn
+        f.y = lerp(-170.0, 953.0-f.size*stand(f.pose), drop*drop)
+        f.zoom = 1.13 + 0.14*rise
+        f.rise = -65.0
+        f.pan = -100.0*hit
+        f.wind = -0.63
+        f.trail = 0.51 + (1.0-rise)*1.34 + 0.65*hit
+        f.shake = 14.0*(1.0-ease(t,26.5,26.78))*drop*drop + 14.0*block*(1.0-ease(t,27.44,27.64)) + 21.0*hit*(1.0-ease(t,27.94,28.19))
+        f.action = hit
+    } else if t < 30.5 {
+        f.shot = 11
+        f.action = ease(t,28.79,30.0)
+        f.size = 590.0-212.0*f.action
+        f.x = 980.0
+        f.y = 875.0-205.0*f.action
+        f.pose = Pose { lean: 12.0, turn: -29.0+47.0*f.action, la: 28.0, lb: 99.0, ra: -17.0, rb: 62.0,
+                        lt: 42.0, lk: -26.0, rt: 12.0, rk: -38.0, spread: 0.21, flare: 0.13 }
+        f.yaw = 169.0
+        f.zoom = 1.35-0.33*f.action
+        f.wind = 0.7
+        f.trail = 0.72
+    } else if t < 43.0 {
+        // Guard inserts. The yard actors are posed in comic.js.
+        f.shot = if t < 41.0 { 12 } else if t < 42.0 { 13 } else { 14 }
+        f.action = ramp(t,std.f64.floor(t),std.f64.floor(t)+0.42)
+    } else if t < 45.0 {
+        // Across the face of the moon.
+        f.shot = 15
+        let u = ramp(t,43.0,44.25)
+        f.action = u
+        f.x = 500.0+900.0*u
+        f.y = 800.0-1180.0*u+1010.0*u*u
+        f.size = 300.0+34.0*u
+        f.yaw = 80.0-22.0*u
+        f.pose = blend(blend(coil,flight,ease(t,43.0,43.30)),dive,ease(t,43.75,44.4))
+        f.wind = -0.74
+        f.trail = 1.55+0.4*u
+        f.light = 0.9
+    } else if t < 46.0 {
+        // Straight down the lens, fist first.
+        f.shot = 16
+        let u = ramp(t,45.0,45.83)
+        f.action = u
+        f.x = 960.0
+        f.y = 330.0+70.0*u
+        f.size = 310.0+300.0*u*u+60.0*u
+        f.yaw = 10.0-18.0*u
+        f.pitch = 26.0
+        f.pose = Pose { lean: 62.0, nod: -52.0, turn: -4.0, la: -34.0, lb: -20.0, ra: 101.0, rb: 96.0,
+                        lt: -30.0, lk: -52.0, rt: -6.0, rk: -34.0, spread: 0.10, flare: 0.13 }
+        f.wind = 0.25*std.f64.sin(t*9.0)
+        f.trail = 1.9
+    } else if t < 47.0 {
+        f.shot = 17
+        let u = ease(t,46.0,46.14)
+        f.action = ramp(t,46.12,46.42)
+        f.x = 800.0
+        f.y = 1190.0
+        f.size = 640.0
+        f.yaw = 30.0
+        f.pitch = -15.0
+        f.pose = Pose { lean: -12.0, nod: -14.0, turn: 6.0, la: -14.0, lb: 40.0, ra: 70.0+62.0*u, rb: 84.0+44.0*u,
+                        lt: 18.0, lk: -6.0, rt: -12.0, rk: -22.0, spread: 0.12 }
+        f.wind = 0.6
+        f.trail = 0.9
+    } else if t < 48.0 {
+        f.shot = 18
+        f.action = ramp(t,47.0,47.42)
+        f.zoom = 1.12
+        f.rise = -36.0
+    } else if t < 50.0 {
+        f.shot = 19
+        f.action = ramp(t,48.0,49.67)
+        f.size = 1180.0
+        f.x = 330.0
+        f.y = 1560.0-20.0*f.action
+        f.yaw = 24.0-6.0*f.action
+        f.pose = Pose { nod: 10.0-8.0*f.action, turn: -5.0, ..rest }
+    } else if t < 52.0 {
+        f.shot = if t < 51.0 { 20 } else { 21 }
+        f.action = ramp(t,std.f64.floor(t),std.f64.floor(t)+0.42)
+        f.zoom = 1.7
+        f.rise = -60.0
+    } else if t < 53.0 {
+        f.shot = 22
+        let u = ease(t,51.95,52.36)
+        f.action = u
+        f.zoom = 1.9
+        f.rise = 330.0
+        f.x = 900.0+50.0*u
+        f.y = 930.0
+        f.size = 600.0
+        f.yaw = -96.0+108.0*u
+        f.pitch = -13.0
+        f.pose = Pose { lean: 14.0, nod: -10.0, turn: 16.0-22.0*u, la: 26.0, lb: 96.0, ra: -20.0+60.0*u, rb: 58.0+34.0*u,
+                        lt: 40.0, lk: -14.0, rt: -16.0, rk: -40.0, spread: 0.18, flare: 0.12 }
+        f.wind = 1.25-0.7*u
+        f.trail = 1.25
+    } else if t < 57.0 {
+        // The closing splash page. Everyone leaves the ground at once.
+        f.shot = 23
+        let u = ramp(t,54.0,54.9)
+        f.action = u
+        f.zoom = 1.12
+        f.rise = -20.0
+        f.x = 800.0+130.0*u
+        f.y = 760.0-330.0*u+150.0*u*u
+        f.size = 395.0
+        f.yaw = 64.0
+        f.pose = blend(coil,Pose { lean: 33.0, nod: -17.0, ra: 92.0, rb: 95.0, la: -40.0, lb: 8.0,
+                       lt: 82.0, lk: -10.0, rt: -44.0, rk: -88.0, spread: 0.10, flare: 0.12 },ease(t,54.02,54.70))
+        f.wind = -0.86
+        f.trail = 1.5
+    } else {
+        f.shot = 24
+        f.action = ramp(t,57.0,57.7)
+        f.size = 1560.0
+        f.x = 935.0
+        f.y = 1880.0
+        f.yaw = 15.0-22.0*f.action
+        f.pose = Pose { nod: 9.0-6.0*f.action, turn: -4.0, ..rest }
+        f.trail = 0.4
+    }
+    f
+}
+
+// The tilted frame must stay inside the set, with room left for camera shake.
+fn cover(c: f64, half: f64, full: f64) -> f64 {
+    if 2.0*(half+EDGE) >= full { full*0.5 }
+    else if c < half+EDGE { half+EDGE }
+    else if c > full-half-EDGE { full-half-EDGE }
+    else { c }
+}
+const EDGE: f64 = 13.0
+
+fn shoot(c: Cut, index: i64, k: i64) -> Frame {
+    let u = k.to_f64()/c.n.to_f64()
+    let t = if c.hit < 0 { lerp(c.a,c.b,std.f64.pow(u,c.curve)) }
+        else if k < c.hit { lerp(c.a,c.at,k.to_f64()/c.hit.to_f64()) }
+        else { lerp(c.at,c.b,std.f64.pow((k-c.hit).to_f64()/(c.n-c.hit).to_f64(),c.curve)) }
+    let f = direct(t)
+    f.cut = index
+    f.k = k
+    f.persp = c.persp
+    f.tilt = c.tilt+c.swing*u
+    let v = 1.0-std.f64.pow(1.0-u,c.snap)
+    // Every cut lands slightly tight and settles. A hit kicks the lens again.
+    let settle = unit(1.0-k.to_f64()/5.0)
+    let since = (k-c.hit).to_f64()
+    let kick = if c.hit >= 0 && k >= c.hit { std.f64.exp(-since*0.42) } else { 0.0 }
+    let lens = (c.lens+c.push*v)*(1.0+0.05*settle*settle+0.09*kick)
+    let co = std.f64.abs(cosd(f.tilt))
+    let si = std.f64.abs(sind(f.tilt))
+    let wide = 960.0*co+540.0*si
+    let tall = 960.0*si+540.0*co
+    f.lens = higher(lens,higher(wide/(960.0-EDGE),tall/(540.0-EDGE)))
+    let cx = if c.follow { f.x+c.cx*f.size } else { c.cx }
+    let cy = if c.follow { f.y-c.cy*f.size } else { c.cy }
+    f.cx = cover(cx+c.dx*v,wide/f.lens,1920.0)
+    f.cy = cover(cy+c.dy*v,tall/f.lens,1080.0)
+    f
+}
+
+fn reel(cuts: Vec<Cut>) -> Vec<Frame> {
+    let out = Vec.new<Frame>()
+    let index: i64 = 0
+    for c in cuts {
+        for k in 0..c.n { out.push(shoot(c,index,k)) }
+        index = index+1
+    }
+    out
+}
+
+@derive(std.Json)
+struct Pleat { x: f64, y: f64, z: f64, wave: f64 }
+
+// Delay the wind along the fabric. A constrained center seam keeps its arc
+// length constant through the reversal at launch and the two landings.
+fn drape(f: Frame) -> Vec<Pleat> {
+    let cloth = Vec.new<Pleat>()
+    let x = 0.0
+    let y = 0.0
+    let z = 0.0
+    for i in 0..=16 {
+        let u = i.to_f64()/16.0
+        let p = 5.1*f.t - 7.4*u
+        let gust = 0.23*std.f64.sin(p) + 0.16*std.f64.sin(2.36*p-1.2*u)
+        // The mantle hangs down the back before the wind takes the lower cloth.
+        let release = 0.16*unit(u*7.0)+0.84*ease(u,0.04,0.62)
+        let beta = (0.14+f.trail + 0.54*std.f64.abs(f.wind) + gust)*release
+        let side = f.wind*1.35 + gust*0.98
+        if i > 0 {
+            x = x + 0.103*std.f64.sin(beta)*std.f64.sin(side)
+            z = z - 0.103*std.f64.sin(beta)*std.f64.cos(side)
+            y = y - 0.103*std.f64.cos(beta)
+        }
+        cloth.push(Pleat { x,y,z,wave: gust })
+    }
+    cloth
+}
+
+fn image(mut out: std.bytes.Bytes, name: str) needs { std.sys.Fs } fails { std.sys.IoError } {
+    let data = std.bytes.Bytes.new()
+    std.sys.Fs.read_into("art/$name.png",mut data)?
+    out.push_str("$name:'data:image/png;base64,")
+    out.push_str(std.enc.base64_str(data,.Standard))
+    out.push_str("',")
+}
+pub fn main() needs { std.sys.Fs, std.sys.Stdio } fails { std.sys.IoError } {
+    let out = std.bytes.Bytes.with_capacity(13500000)
+    std.sys.Fs.read_into("screen.html",mut out)?
+    out.push_str("\nconst paintings={")
+    image(mut out,"sky")?
+    image(mut out,"yard")?
+    image(mut out,"aisle")?
+    out.push_str("};\nconst cuts=[\n")
+    let cuts = edit()
+    for c in cuts {
+        out.push_str(std.json.encode(c))
+        out.push_str(",\n")
+    }
+    out.push_str("];\nconst film=[\n")
+    for f in reel(cuts) {
+        out.push_str("[")
+        out.push_str(std.json.encode(f))
+        out.push_str(",")
+        out.push_str(std.json.encode(drape(f)))
+        out.push_str("],\n")
+    }
+    out.push_str("];\n")
+    std.sys.Fs.read_into("actors.js",mut out)?
+    std.sys.Fs.read_into("stage.js",mut out)?
+    std.sys.Fs.read_into("comic.js",mut out)?
+    std.sys.Fs.read_into("sound.js",mut out)?
+    std.sys.Fs.read_into("player.js",mut out)?
+    out.push_str("\n</script></body></html>\n")
+    std.sys.Fs.write_atomic("Nightfall.html",out)?
+    std.sys.Stdio.write_out("Nightfall / 720 frames / 24 fps / Nightfall.html\n")?
+}
+
+test "planted feet stay on their floor" {
+    // Crouch before the leap, yard landing and rise, and the warehouse fight.
+    for i in 264..720 {
+        let t = i.to_f64()/24.0
+        let f = direct(t)
+        let sole = f.y+f.size*stand(f.pose)
+        if t < 11.5 { assert std.f64.abs(sole-943.0) < 0.5 }
+        if t >= 14.0 && t < 16.25 { assert std.f64.abs(sole-966.0) < 0.5 }
+        if t >= 16.25 && t < 16.9 { assert std.f64.abs(sole-1034.0) < 0.5 }
+        if t >= 26.5 && t < 28.79 { assert std.f64.abs(sole-953.0) < 0.5 }
+    }
+}
+
+test "cuts fill thirty seconds and land on the beat" {
+    let cuts = edit()
+    let at: i64 = 0
+    for c in cuts {
+        assert at % 5 == 0
+        assert c.n >= 5 && c.hit < c.n
+        if c.hit > 0 { assert c.at > c.a && c.b > c.at }
+        if c.ink > 0 { assert (at+c.hit) % 10 == 0 }
+        at = at+c.n
+    }
+    assert at == 720
+    assert cuts.len() == 37
+}
+
+test "the camera never leaves the set" {
+    for f in reel(edit()) {
+        let co = std.f64.abs(cosd(f.tilt))
+        let si = std.f64.abs(sind(f.tilt))
+        let wide = (960.0*co+540.0*si)/f.lens
+        let tall = (960.0*si+540.0*co)/f.lens
+        assert f.cx-wide > 12.0 && f.cx+wide < 1908.0
+        assert f.cy-tall > 12.0 && f.cy+tall < 1068.0
+    }
+}
+
+test "fixed cape length" {
+    for f in reel(edit()) {
+        let a = drape(f)
+        assert a.len() == 17
+        for j in 1..17 {
+            let x = a[j].x-a[j-1].x
+            let y = a[j].y-a[j-1].y
+            let z = a[j].z-a[j-1].z
+            assert std.f64.abs(x*x+y*y+z*z-0.010609) < 0.000001
+        }
+    }
+}

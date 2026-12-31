@@ -1,0 +1,5 @@
+Package {
+    name: "nightfall"
+    version: "1.0.0"
+    entry: "nightfall.main"
+}

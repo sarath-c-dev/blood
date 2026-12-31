@@ -1,0 +1,15 @@
+# Machine-specific or generated
+*.exe
+*.pdb
+*.obj
+Nightfall-before-review.html
+first-cut/Nightfall.html
+# Diagnostics and renders
+proof.cjs
+review.cjs
+frames.jpg
+frame-*.png
+*.wav
+*.mp4
+# Local notes
+CONTINUE-HERE.txt

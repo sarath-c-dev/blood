@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NIGHTFALL • A Blood short</title>
+<style>
+*{box-sizing:border-box}html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#020508;color:#ecf7fa;font-family:Arial,Helvetica,sans-serif}
+body{display:grid;place-items:center}#cinema{position:relative;width:min(100vw,177.77778vh);aspect-ratio:16/9;isolation:isolate;overflow:hidden;container-type:inline-size;background:#06101a}canvas{display:block;width:100%;height:100%}button,input{cursor:pointer;color:inherit}button{background:none;border:none;display:flex;align-items:center;justify-content:center;padding:0}button:focus-visible,input:focus-visible{outline:2px solid #81eaff;outline-offset:3px}
+#cover{position:absolute;inset:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;padding:0 0 9% 6.7%;background:linear-gradient(32deg,rgba(2,6,12,.97),#04101c50 42%,transparent 61%);text-align:left;transition:opacity .32s}
+#cover.out,nav.out{opacity:0;pointer-events:none;visibility:hidden}
+#cover svg{width:42cqw;filter:drop-shadow(0 .4cqw 1.3cqw #01050b)}
+#go{margin-top:2.6cqw;display:flex;align-items:center;gap:1.35cqw;font-size:1.04cqw;letter-spacing:.19em;font-weight:bold;text-transform:uppercase}
+#go i{display:grid;place-items:center;width:3.4cqw;height:3.4cqw;background:#d5f7ff;color:#0a1921;border-radius:50%;transition:transform .2s,background .2s}
+#go i:after{content:"";width:0;height:0;border-left:1.03cqw solid;border-top:.65cqw solid transparent;border-bottom:.65cqw solid transparent;margin-left:.24cqw}
+#go small{color:#b9cdd7;letter-spacing:.1em;font-size:.93em;font-weight:400;border-left:1px solid #718088;padding-left:1.35cqw}
+#cover:hover i{transform:scale(1.09);background:#70e6ff}
+nav{position:absolute;bottom:0;left:0;width:100%;padding:5cqw 3.4cqw 1.6cqw;display:flex;align-items:center;gap:1.5cqw;transition:opacity .2s;background:linear-gradient(transparent,#02070ce0)}
+nav button{width:3cqw;height:3cqw}nav button:hover{color:#83ecff}nav svg{width:1.9cqw;height:1.9cqw;fill:currentColor;stroke-linejoin:round}
+#seek{flex:1;appearance:none;-webkit-appearance:none;height:.28cqw;margin:0 .6cqw;background:linear-gradient(to right,#85e7ff var(--done,0%),#bcdcec55 var(--done,0%));border-radius:1cqw}
+#seek::-webkit-slider-thumb{appearance:none;width:.9cqw;height:.9cqw;background:white;border-radius:50%;box-shadow:0 0 .7cqw #56cce678}
+time{font-size:1.03cqw;letter-spacing:.04em;font-variant-numeric:tabular-nums}
+#cinema.hide{cursor:none}#status{position:absolute;left:6.7%;bottom:3%;font-size:1.2cqw;color:#c4deeb}
+</style></head><body>
+<main id="cinema" aria-label="Nightfall, 30 second animated short">
+<canvas id="movie" width="1920" height="1080" aria-label="A caped sentry overlooking a moonlit dockyard"></canvas>
+<button id="cover" aria-label="Play Nightfall" disabled>
+<svg viewBox="0 0 771 104" aria-label="Nightfall" role="img"><defs><linearGradient id="silver" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#ffffff"/><stop offset=".58" stop-color="#f0f9fb"/><stop offset="1" stop-color="#9eb9c7"/></linearGradient></defs>
+<g transform="skewX(-5) translate(10,2)" fill="url(#silver)">
+<path d="M0 100V0H17L55 65V0H72V100H56L17 35V100Z M99 0H118V100H99Z M161 0H217V17H168L163 22V78L168 83H198V59H180V43H216V100H158L144 86V17Z M243 0H262V40H295V0H314V100H295V57H262V100H243Z M335 0H408V17H381V100H362V17H335Z M429 0H493L488 17H448V43H484V60H448V100H429Z M493 100L527 0H545L579 100H558L551 77H520L514 100ZM525 61H546L536 25Z M601 0H620V83H664L658 100H601Z M685 0H704V83H758L750 100H685Z" fill-rule="evenodd"/></g></svg>
+<span id="go"><i></i><span id="label">Play film</span><small>00:30</small></span></button>
+<nav id="controls" class="out" aria-label="Playback">
+<button id="play" title="Play or pause (Space)" aria-label="Play or pause"></button>
+<button id="restart" title="Replay (R)" aria-label="Replay"><svg viewBox="0 0 24 24"><path d="M3 4v7h7L7 8a7 7 0 1 1-1.6 7H3a9.3 9.3 0 1 0 2.4-8.7Z"/></svg></button>
+<input id="seek" type="range" min="0" max="720" value="0" aria-label="Seek by frame">
+<time id="counter">0:00 / 0:30</time>
+<button id="sound" title="Mute (M)" aria-label="Mute"></button>
+<button id="full" title="Fullscreen (F)" aria-label="Fullscreen"><svg viewBox="0 0 24 24" fill="none"><path d="M3 10V4H9M15 4h6v6M21 14v6h-6M9 20H3V14" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+</nav><div id="status" role="status">Loading Nightfall…</div></main><script>
+"use strict";
