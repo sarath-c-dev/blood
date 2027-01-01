@@ -1,0 +1,122 @@
+namespace nightfall
+
+// The cape is a sheet of 11 by 14 points, simulated in the world. Wind, speed
+// and turns move it. Nothing is posed by hand.
+const COLS: i64 = 11
+const ROWS: i64 = 14
+const DROP: f64 = 0.112
+
+struct Cloth { at: Vec<V3>, speed: Vec<V3>, pins: Vec<V3> }
+
+fn pins(b: Body) -> Vec<V3> {
+    let out = Vec.new<V3>()
+    for c in 0..COLS {
+        let w = c.to_f64()/5.0-1.0
+        out.push(to_world(b,on_torso(b.p,v3(w*0.235,0.70-0.03*std.f64.abs(w),-0.118-0.03*(1.0-w*w)))))
+    }
+    out
+}
+fn width(r: i64) -> f64 { 0.2*(0.235+0.40*std.f64.pow(r.to_f64()/13.0,0.8)) }
+
+fn hang(b: Body, drift: V3, wind: V3, clock: f64, floor: f64) -> Cloth {
+    let top = pins(b)
+    let back = about_y(v3(0.0,0.0,-1.0),b.yaw)
+    let at = Vec.new<V3>()
+    let speed = Vec.new<V3>()
+    for r in 0..ROWS {
+        for c in 0..COLS {
+            let k = r.to_f64()*DROP
+            let w = c.to_f64()/5.0-1.0
+            let out = about_y(v3(w*(width(r)-width(0))*5.0,0.0,0.0),b.yaw)
+            at.push(plus(plus(top[c.to_u64()],out),plus(times(back,k*0.45),v3(0.0,-k*0.86,0.0))))
+            speed.push(v3(0.0,0.0,0.0))
+        }
+    }
+    let cloth = Cloth { at, speed, pins: top.clone() }
+    // Settle in the air this body is already moving through.
+    let felt = minus(wind,drift)
+    for i in 0..46 { step(mut cloth,top,b,felt,1.0/60.0,clock-0.76+i.to_f64()/60.0,floor) }
+    for i in 0..cloth.speed.len() { cloth.speed[i] = plus(cloth.speed[i],drift) }
+    cloth
+}
+
+fn step(mut cloth: Cloth, top: Vec<V3>, b: Body, wind: V3, dt: f64, clock: f64, floor: f64) {
+    if dt <= 0.000001 { return }
+    let force = size_of(wind)
+    let old = cloth.at.clone()
+    for r in 0..ROWS {
+        for c in 0..COLS {
+            let i = (r*COLS+c).to_u64()
+            if r == 0 { cloth.at[i] = top[i] } else {
+                let rf = r.to_f64()
+                let cf = c.to_f64()
+                let gust = 0.80+0.34*std.f64.sin(clock*3.3+cf*0.30-rf*0.42)+0.22*std.f64.sin(clock*8.1-rf*0.8+cf*0.55)
+                let flutter = force*0.30*std.f64.sin(clock*12.0-rf*0.95+cf*0.75)
+                let v = cloth.speed[i]
+                let air = v3(wind.x*gust-v.x+flutter*0.4,wind.y*gust-v.y+flutter*0.55,wind.z*gust-v.z+flutter)
+                let pull = plus(times(air,2.3),v3(0.0,-8.2,0.0))
+                cloth.at[i] = plus(old[i],times(plus(v,times(pull,dt)),dt))
+            }
+        }
+    }
+    let hip = to_world(b,v3(0.0,-0.10,0.0))
+    let neck = to_world(b,on_torso(b.p,v3(0.0,0.60,0.0)))
+    let lh = to_world(b,v3(-0.111,-0.025,0.0))
+    let lk = to_world(b,plus(v3(-0.111,-0.025,0.0),along(b.p.lt,-b.p.ls,0.447)))
+    let la = to_world(b,plus(plus(v3(-0.111,-0.025,0.0),along(b.p.lt,-b.p.ls,0.447)),along(b.p.lk,-b.p.ls,0.45)))
+    let rh = to_world(b,v3(0.111,-0.025,0.0))
+    let rk = to_world(b,plus(v3(0.111,-0.025,0.0),along(b.p.rt,b.p.rs,0.447)))
+    let ra = to_world(b,plus(plus(v3(0.111,-0.025,0.0),along(b.p.rt,b.p.rs,0.447)),along(b.p.rk,b.p.rs,0.45)))
+    for pass in 0..9 {
+        for r in 1..ROWS {
+            for c in 0..COLS {
+                let i = (r*COLS+c).to_u64()
+                tie(mut cloth.at,i-COLS.to_u64(),i,DROP,r == 1)
+                if c > 0 { tie(mut cloth.at,i-1,i,width(r),false) }
+            }
+        }
+        if pass%3 == 2 {
+            for r in 1..ROWS {
+                for c in 0..COLS {
+                    let i = (r*COLS+c).to_u64()
+                    let q = clear_of(clear_of(clear_of(clear_of(clear_of(cloth.at[i],hip,neck,0.205),lh,lk,0.135),lk,la,0.115),rh,rk,0.135),rk,ra,0.115)
+                    cloth.at[i] = if q.y < floor+0.015 { v3(lerp(q.x,old[i].x,0.3),floor+0.015,lerp(q.z,old[i].z,0.3)) } else { q }
+                }
+            }
+        }
+    }
+    // Cloth is slack or taut, never elastic. Fast turns drag it, not stretch it.
+    for r in 1..ROWS {
+        for c in 0..COLS {
+            let i = (r*COLS+c).to_u64()
+            let up = cloth.at[i-COLS.to_u64()]
+            let d = minus(cloth.at[i],up)
+            let l = size_of(d)
+            if l > DROP*1.12 { cloth.at[i] = plus(up,times(d,DROP*1.12/l)) }
+        }
+    }
+    for i in 0..cloth.at.len() {
+        let v = times(minus(cloth.at[i],old[i]),0.992/dt)
+        let s = size_of(v)
+        cloth.speed[i] = if s > 34.0 { times(v,34.0/s) } else { v }
+    }
+}
+// Pull two points to their rest length. A pinned end does not move.
+fn tie(mut at: Vec<V3>, i: u64, j: u64, rest: f64, pinned: bool) {
+    let d = minus(at[j],at[i])
+    let l = higher(size_of(d),0.0001)
+    let k = (l-rest)/l
+    if pinned { at[j] = minus(at[j],times(d,k)) } else {
+        at[i] = plus(at[i],times(d,0.5*k))
+        at[j] = minus(at[j],times(d,0.5*k))
+    }
+}
+fn clear_of(p: V3, a: V3, b: V3, radius: f64) -> V3 {
+    let ab = minus(b,a)
+    let ap = minus(p,a)
+    let u = unit((ap.x*ab.x+ap.y*ab.y+ap.z*ab.z)/higher(ab.x*ab.x+ab.y*ab.y+ab.z*ab.z,0.0001))
+    let near = plus(a,times(ab,u))
+    let out = minus(p,near)
+    let l = size_of(out)
+    if l >= radius { p } else if l < 0.001 { plus(near,v3(0.0,0.0,-radius)) } else { plus(near,times(out,radius/l)) }
+}

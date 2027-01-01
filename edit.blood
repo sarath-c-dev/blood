@@ -1,0 +1,122 @@
+namespace nightfall
+
+// The edit. 180 beats a minute at 24 frames a second, so a beat is 8 frames,
+// a bar is 32 and the reel is 90 bars. One Cut is one shot.
+// Azimuth 0 looks along -Z. The hero fights toward +X, so he stays screen left
+// and his enemies screen right, whichever side of a fight the camera takes.
+@derive(Copy, Eq, std.Json) enum Place { Perch, City, Yard, Hall, Roof }
+@derive(Copy, Eq) enum Focus { Hero, Foe, Mid, Point }
+@derive(Copy, Eq) enum Link { Free, Struck, Strikes, Clash }
+
+struct Foe { kind: i64, act: Move, x: f64 = 0.0, z: f64 = 0.0, yaw: f64 = -90.0, delay: f64 = 0.0, link: Link = .Free, y: f64 = 0.0 }
+fn foe(kind: i64, act: Move, x: f64, z: f64, yaw: f64) -> Foe { Foe { kind, act, x, z, yaw } }
+fn struck(kind: i64, act: Move) -> Foe { Foe { kind, act, link: .Struck } }
+fn strikes(kind: i64, act: Move) -> Foe { Foe { kind, act, link: .Strikes } }
+fn clash(kind: i64, act: Move) -> Foe { Foe { kind, act, link: .Clash } }
+
+struct Cut {
+    name: str, n: i64, place: Place,
+    // Who does what, and when. hit is the frame of contact. pace runs before it
+    // and after runs past it, with a near freeze of some frames between.
+    who: Move = .Nobody, x: f64 = 0.0, y: f64 = 0.0, z: f64 = 0.0, yaw: f64 = 90.0,
+    t0: f64 = 0.0, hit: i64 = -1, pace: f64 = 1.0, after: f64 = 1.0, freeze: i64 = 0,
+    vel: V3 = V3 {}, grav: f64 = 0.0, foes: Vec<Foe> = [],
+    // Camera: an orbit round a subject, with a move across the shot.
+    on: Focus = .Hero, h: f64 = 0.35, px: f64 = 0.0, py: f64 = 0.0, pz: f64 = 0.0,
+    az: f64 = 0.0, el: f64 = 2.0, d: f64 = 4.0, fov: f64 = 36.0, roll: f64 = 0.0,
+    daz: f64 = 0.0, del: f64 = 0.0, dd: f64 = 0.0, dfov: f64 = 0.0, droll: f64 = 0.0, snap: f64 = 1.5, lock: f64 = 0.6, shake: f64 = 1.0,
+    // Effects.
+    ink: i64 = 0, tone: i64 = 0, flash: f64 = 0.0, burst: f64 = 0.0, streak: f64 = 0.0, angle: f64 = 0.0, whip: f64 = 0.0,
+    shock: f64 = 0.0, split: f64 = 0.0, rush: f64 = 0.0, word: str = "", storm: i64 = -1, moon: f64 = 1.0, wind: V3 = V3 {}, still: bool = false,
+    debris: i64 = 0, wake: f64 = 1.0, dark: f64 = 0.0, alarm: bool = false, fx: str = "", sound: str = ""
+}
+
+fn gang(act: Move, reach: f64) -> Vec<Foe> {
+    [foe(1,act,reach,0.3,-90.0), foe(2,act,reach*0.45,-reach*0.86,-28.0), foe(1,act,-reach*0.70,-reach*0.72,44.0), foe(2,act,-reach*0.86,reach*0.40,115.0), foe(3,act,reach*0.02,-reach*1.12,2.0)]
+}
+
+fn watch() -> Vec<Cut> {
+    [
+        Cut { name: "city", n: 44, place: .City, on: .Point, py: 24.0, pz: -50.0, az: -26.0, daz: 40.0, el: 13.0, del: -8.0, d: 72.0, dd: -34.0, fov: 46.0, roll: -7.0, droll: 9.0, snap: 1.2, storm: 22 },
+        Cut { name: "vigil", n: 32, place: .Perch, who: .Stand, y: 0.55, z: -3.3, yaw: 180.0, h: 0.45, az: -34.0, daz: 50.0, el: 5.0, del: 5.0, d: 8.0, dd: -3.4, fov: 38.0, roll: -4.0, droll: 5.0, storm: 16 },
+        Cut { name: "ledge", n: 16, place: .Perch, who: .Stand, y: 0.55, z: -3.3, yaw: 180.0, h: -0.72, az: -58.0, daz: 26.0, el: 9.0, d: 1.9, dd: -0.4, fov: 44.0, roll: -11.0 },
+        Cut { name: "profile", n: 16, place: .Perch, who: .Stand, y: 0.55, z: -3.3, yaw: 180.0, h: 0.50, az: 104.0, daz: -26.0, el: -4.0, d: 2.5, dd: -0.4, fov: 34.0, roll: 5.0, streak: 0.35, angle: 176.0 },
+        Cut { name: "glove", n: 8, place: .Perch, who: .Stand, y: 0.55, z: -3.3, yaw: 180.0, px: -0.36, h: -0.06, az: -120.0, daz: 14.0, el: 6.0, d: 0.95, fov: 34.0, roll: -8.0 },
+        Cut { name: "crest", n: 8, place: .Perch, who: .Stand, y: 0.55, z: -3.3, yaw: 180.0, h: 0.52, az: 158.0, daz: 14.0, el: -8.0, d: 1.25, dd: -0.25, fov: 34.0, roll: 8.0 },
+        Cut { name: "ignite", n: 32, place: .Perch, who: .Stand, y: 0.55, z: -3.3, yaw: 180.0, hit: 12, h: 0.85, az: 150.0, daz: 26.0, el: -7.0, d: 1.55, dd: -0.72, fov: 32.0, roll: -6.0, droll: 6.0, wake: -1.0, flash: 0.35, split: 0.7, sound: "visor", still: true },
+        Cut { name: "sees", n: 16, place: .Perch, who: .Watch, y: 0.55, z: -3.3, yaw: 180.0, h: 0.72, px: 0.4, az: 26.0, daz: -14.0, el: 12.0, d: 2.7, dd: -0.6, fov: 34.0, dfov: -10.0, whip: 1.0 },
+        Cut { name: "yard", n: 28, place: .Yard, on: .Point, py: 1.6, pz: -4.0, az: -30.0, daz: 42.0, el: 32.0, del: -20.0, d: 24.0, dd: -10.0, fov: 40.0, roll: 6.0, droll: -6.0, foes: [foe(1,.Idle,-2.6,-1.0,10.0), foe(2,.Idle,2.8,0.4,-14.0), foe(1,.Walk,-7.0,-6.0,90.0), foe(3,.Idle,0.2,-11.0,0.0), foe(2,.Walk,8.0,-8.0,-90.0)], fx: "search" },
+        Cut { name: "red", n: 12, place: .Yard, foes: [foe(1,.Idle,-2.6,-1.0,10.0)], on: .Foe, h: 0.74, az: 34.0, daz: -16.0, el: -7.0, d: 1.85, dd: -0.3, fov: 32.0, roll: 7.0, fx: "search" },
+        Cut { name: "olive", n: 12, place: .Yard, foes: [foe(2,.Idle,2.8,0.4,-14.0)], on: .Foe, h: 0.74, az: -44.0, daz: 18.0, el: -7.0, d: 1.85, dd: -0.3, fov: 32.0, roll: -7.0, fx: "search" },
+        Cut { name: "hood", n: 12, place: .Yard, foes: [foe(3,.Stand,0.2,-11.0,0.0)], on: .Foe, h: 0.70, az: 14.0, daz: -12.0, el: -14.0, d: 2.2, dd: -0.9, fov: 34.0, roll: 3.0, sound: "boss" },
+        Cut { name: "loaders", n: 16, place: .Yard, foes: [foe(4,.Walk,-2.2,-3.0,90.0), foe(4,.Walk,-3.6,-3.4,90.0), foe(1,.Idle,3.4,-5.0,-60.0)], on: .Point, py: 0.9, pz: -3.0, az: 24.0, daz: -30.0, el: 2.0, d: 5.2, fov: 36.0, roll: -3.0, fx: "crates" },
+        Cut { name: "decide", n: 12, place: .Perch, who: .Watch, y: 0.55, z: -3.3, yaw: 180.0, h: 0.84, az: 118.0, daz: 34.0, el: -2.0, d: 1.35, dd: -0.2, fov: 32.0, roll: -5.0 },
+        Cut { name: "coil", n: 16, place: .Perch, who: .Perch, y: 0.55, z: -3.3, yaw: 180.0, h: 0.20, az: 128.0, daz: -40.0, el: -14.0, del: 8.0, d: 3.2, dd: -0.8, fov: 40.0, roll: 8.0, storm: 6 },
+        Cut { name: "kickoff", n: 8, place: .Perch, who: .Leap, y: 0.55, z: -3.3, yaw: 180.0, t0: -0.16, h: -0.50, az: 60.0, el: 4.0, d: 2.2, fov: 46.0, roll: -12.0, streak: 0.8, angle: 170.0, lock: 1.0, whip: 1.0 },
+        Cut { name: "moon", n: 40, place: .City, who: .Soar, x: -1.9, y: 40.0, z: 0.0, yaw: 66.0, vel: V3 { x: 3.6, y: 2.0, z: 1.5 }, grav: -3.4, pace: 0.62, h: 0.05, lock: 1.0, px: 1.9, py: 0.1, pz: 0.7, az: 24.6, daz: -4.0, el: -24.5, d: 8.6, dd: -1.2, fov: 34.0, roll: -5.0, droll: 9.0, moon: 2.5, dark: 0.7 },
+        Cut { name: "dive", n: 16, place: .City, who: .Meteor, y: 44.0, yaw: 90.0, vel: V3 { x: 16.0, y: -24.0 }, h: 0.3, lock: 0.0, az: 72.0, daz: -16.0, el: -36.0, d: 2.9, dd: -0.9, fov: 48.0, dfov: 16.0, roll: -16.0, droll: 26.0, streak: 0.9, angle: 58.0, rush: 0.04 },
+        Cut { name: "flyby", n: 16, place: .City, who: .Meteor, x: -10.0, y: 30.0, z: -7.0, yaw: 62.0, vel: V3 { x: 34.0, y: -14.0, z: 16.0 }, on: .Point, px: 2.0, py: 26.2, pz: -1.0, az: 8.0, daz: 34.0, el: 4.0, d: 4.0, fov: 48.0, roll: 14.0, droll: -22.0, snap: 0.8, streak: 0.8, angle: 20.0, whip: 1.0 },
+        Cut { name: "plunge", n: 12, place: .City, who: .Meteor, y: 34.0, yaw: 90.0, vel: V3 { x: 8.0, y: -34.0 }, h: 0.0, lock: 0.0, az: -70.0, daz: 20.0, el: 52.0, d: 3.0, dd: 0.8, fov: 58.0, roll: 24.0, droll: -18.0, streak: 1.0, angle: 90.0, rush: 0.04 },
+        Cut { name: "sense", n: 12, place: .Yard, foes: [foe(1,.Alert,0.0,0.0,14.0)], t0: -0.18, on: .Foe, h: 0.45, az: 10.0, daz: 10.0, el: 54.0, del: 8.0, d: 4.6, dd: -2.6, fov: 34.0, roll: -6.0, snap: 0.6, fx: "shade" }
+    ]
+}
+
+fn yard_fight() -> Vec<Cut> {
+    [
+        Cut { name: "impact", n: 52, place: .Yard, who: .Land, hit: 8, freeze: 14, after: 0.9, h: 0.10, az: -46.0, daz: 92.0, el: 12.0, del: -12.0, d: 5.4, dd: -1.3, fov: 38.0, roll: 7.0, droll: -9.0, snap: 1.2, foes: [foe(1,.Blast,1.9,-0.5,-90.0), foe(2,.Blast,-1.8,-0.9,70.0), foe(1,.Blast,0.4,-2.4,-10.0)], ink: 3, tone: 0, flash: 0.30, burst: 0.9, shock: 1.0, split: 1.2, word: "THOOM!", debris: 16, fx: "crater", sound: "slam", wind: V3 { y: 3.0 } },
+        Cut { name: "reel", n: 8, place: .Yard, foes: [foe(1,.Blast,0.0,0.0,-90.0)], t0: 0.05, on: .Foe, h: 0.15, az: 22.0, el: -10.0, d: 3.6, fov: 38.0, roll: 14.0, streak: 0.8, angle: 20.0 },
+        Cut { name: "glare", n: 20, place: .Yard, who: .Land, t0: 0.40, pace: 0.8, h: 0.52, px: 0.5, az: 64.0, daz: 16.0, el: -9.0, d: 1.9, dd: -0.7, fov: 34.0, roll: -6.0, sound: "visor" },
+        Cut { name: "raise-red", n: 8, place: .Yard, foes: [foe(1,.Alert,0.0,0.0,-90.0)], t0: -0.12, on: .Foe, h: 0.55, az: -46.0, daz: 10.0, el: -4.0, d: 2.3, fov: 34.0, roll: 7.0 },
+        Cut { name: "raise-olive", n: 8, place: .Yard, foes: [foe(2,.Alert,0.0,0.0,-90.0)], t0: -0.12, on: .Foe, h: 0.55, az: -128.0, daz: 12.0, el: 2.0, d: 2.3, fov: 34.0, roll: -7.0 },
+        Cut { name: "muzzle", n: 8, place: .Yard, foes: [foe(1,.Shoot,0.0,0.0,-90.0), foe(2,.Shoot,0.5,-1.4,-90.0)], on: .Foe, h: 0.52, px: -0.6, az: -62.0, daz: 8.0, el: 3.0, d: 2.3, dd: -0.4, fov: 40.0, roll: 5.0, fx: "guns", split: 0.8 },
+        Cut { name: "arc", n: 32, place: .Yard, who: .Arc, hit: 8, freeze: 16, after: 0.55, h: 0.12, az: -74.0, daz: 138.0, el: 10.0, del: 6.0, d: 3.9, dd: -0.5, fov: 38.0, roll: -6.0, droll: 12.0, snap: 1.1, foes: [foe(1,.Shoot,6.5,0.4,-90.0), foe(2,.Shoot,6.0,-1.8,-78.0)], fx: "bullets", split: 0.6, sound: "slow" },
+        Cut { name: "dash", n: 12, place: .Yard, who: .Dash, hit: 8, az: 8.0, el: -3.0, d: 5.4, dd: -1.6, fov: 40.0, roll: -7.0, on: .Mid, h: 0.25, lock: 0.9, foes: [struck(1,.Fly)], streak: 1.0, angle: 180.0, rush: 0.05, sound: "punch" },
+        Cut { name: "dash-b", n: 8, place: .Yard, who: .Dash, t0: 0.0, pace: 0.45, h: 0.45, px: 0.6, az: 58.0, daz: -12.0, el: -14.0, d: 2.7, fov: 40.0, roll: 11.0, foes: [struck(1,.Fly)], ink: 2, tone: 2, burst: 0.8, split: 1.2, hit: 0, sound: "punch" },
+        Cut { name: "red-out", n: 12, place: .Yard, foes: [foe(1,.Fly,3.0,-1.0,-90.0)], t0: 0.12, on: .Foe, h: 0.1, lock: 0.0, az: -26.0, daz: -14.0, el: 4.0, d: 4.8, fov: 38.0, roll: -12.0, streak: 0.9, angle: 178.0, debris: 10, sound: "crash", fx: "smash" },
+        Cut { name: "olive-fires", n: 8, place: .Yard, foes: [foe(2,.Shoot,0.0,0.0,-90.0)], on: .Foe, h: 0.5, px: -0.7, az: -34.0, el: -9.0, d: 2.5, fov: 36.0, roll: -9.0, fx: "guns" },
+        Cut { name: "shroud", n: 16, place: .Yard, who: .Shroud, t0: -0.30, pace: 0.95, h: 0.30, az: 26.0, daz: -52.0, el: 4.0, d: 3.8, dd: -0.7, fov: 38.0, roll: 6.0, foes: [foe(2,.Shoot,5.0,-0.8,-90.0)], fx: "deflect", sound: "ricochet" },
+        Cut { name: "kick", n: 16, place: .Yard, who: .Kick, hit: 6, freeze: 3, on: .Mid, h: 0.25, az: -16.0, daz: 26.0, el: -7.0, d: 4.2, dd: -0.8, fov: 38.0, roll: 6.0, foes: [struck(2,.Fly)], ink: 2, tone: 1, burst: 0.9, flash: 0.2, split: 1.0, word: "KRAK!", sound: "kick" },
+        Cut { name: "kick-b", n: 8, place: .Yard, who: .Kick, t0: 0.0, pace: 0.7, on: .Foe, h: 0.2, az: 62.0, daz: 8.0, el: -16.0, d: 3.1, fov: 44.0, roll: -12.0, foes: [struck(2,.Fly)], streak: 0.7, angle: 170.0, lock: 0.3 },
+        Cut { name: "third", n: 8, place: .Yard, foes: [foe(1,.Charge,0.0,0.0,-90.0)], on: .Foe, h: 0.4, lock: 0.0, az: -74.0, el: -8.0, d: 3.2, dd: -1.0, fov: 40.0, roll: 6.0, streak: 0.5, angle: 90.0, burst: 0.6 },
+        Cut { name: "duck", n: 8, place: .Yard, who: .Duck, hit: 4, on: .Mid, h: 0.2, az: -8.0, daz: 10.0, el: 0.0, d: 3.8, fov: 36.0, roll: -5.0, foes: [foe(1,.Side,1.30,0.0,-90.0)], fx: "swing", sound: "swish" },
+        Cut { name: "upper", n: 20, place: .Yard, who: .Upper, hit: 6, freeze: 6, after: 0.9, on: .Mid, h: 0.45, az: 20.0, daz: -34.0, el: -14.0, d: 4.0, dd: -0.9, fov: 38.0, roll: -8.0, droll: 10.0, foes: [struck(1,.Launch)], ink: 3, tone: 2, burst: 1.0, flash: 0.25, shock: 0.7, split: 1.2, word: "WHAM!", sound: "punch" },
+        Cut { name: "upper-sky", n: 12, place: .Yard, who: .Upper, t0: 0.10, pace: 0.8, on: .Foe, h: 0.2, az: 30.0, daz: 24.0, el: 58.0, d: 3.6, dd: -0.8, fov: 44.0, roll: 22.0, droll: -20.0, lock: 0.3, foes: [struck(1,.Launch)] },
+        Cut { name: "thud", n: 8, place: .Yard, foes: [foe(1,.Launch,0.0,0.0,-90.0)], t0: 0.66, on: .Foe, h: 0.1, lock: 0.1, az: -20.0, el: 6.0, d: 2.7, fov: 40.0, roll: 9.0, sound: "thud", fx: "dust" },
+        Cut { name: "alone", n: 32, place: .Yard, who: .Stand, h: 0.10, az: 40.0, daz: -66.0, el: 3.0, del: 17.0, d: 4.0, dd: 3.6, fov: 38.0, roll: 5.0, droll: -5.0, snap: 1.3, foes: [foe(1,.Down,1.9,-1.0,-60.0), foe(2,.Down,-1.9,-1.4,60.0), foe(1,.Down,0.6,1.9,-150.0)], storm: 10 },
+        Cut { name: "horn", n: 8, place: .Yard, foes: [foe(3,.Alert,0.2,-11.0,0.0)], t0: 0.3, on: .Foe, h: 0.6, az: -18.0, daz: 8.0, el: -12.0, d: 2.4, dd: -0.8, fov: 36.0, roll: 6.0, alarm: true, sound: "boss" },
+        Cut { name: "runners", n: 12, place: .Yard, foes: [foe(1,.Charge,-0.2,0.0,0.0), foe(2,.Charge,1.4,-1.0,-4.0), foe(1,.Charge,-1.7,-1.4,5.0)], on: .Foe, h: 0.1, lock: 0.0, az: 6.0, daz: -10.0, el: -7.0, d: 4.4, dd: -1.4, fov: 44.0, roll: -6.0, alarm: true, burst: 0.5 },
+        Cut { name: "up", n: 8, place: .Yard, who: .Aim, t0: -0.3, h: 0.82, az: 34.0, daz: 10.0, el: 14.0, d: 1.5, fov: 34.0, roll: -7.0, alarm: true },
+        Cut { name: "fire", n: 12, place: .Yard, who: .Aim, hit: 4, h: 0.95, px: 0.3, az: 58.0, daz: -8.0, el: -26.0, d: 2.3, dd: 0.5, fov: 52.0, roll: 9.0, flash: 0.15, split: 0.8, fx: "hook", sound: "hook", alarm: true },
+        Cut { name: "line", n: 8, place: .Yard, on: .Point, py: 6.0, pz: -14.0, az: 14.0, el: -22.0, del: -10.0, d: 13.0, dd: -4.0, fov: 46.0, roll: -14.0, streak: 0.8, angle: 80.0, fx: "wire", alarm: true, whip: 1.0 },
+        Cut { name: "ascend", n: 20, place: .Yard, who: .Hang, y: 1.5, z: -15.6, yaw: 200.0, vel: V3 { y: 9.5 }, h: 0.5, lock: 0.0, az: 30.0, daz: -34.0, el: -30.0, del: 14.0, d: 4.2, fov: 44.0, roll: 10.0, droll: -16.0, streak: 0.8, angle: 90.0, fx: "rope", sound: "reel" },
+        Cut { name: "ascend-top", n: 12, place: .Yard, who: .Hang, y: 6.0, z: -15.6, yaw: 200.0, vel: V3 { y: 9.5 }, h: 0.5, lock: 0.0, az: 12.0, daz: 14.0, el: 62.0, d: 4.0, dd: -1.0, fov: 50.0, roll: -14.0, streak: 0.8, angle: 90.0, fx: "rope", foes: [foe(1,.Shoot,1.0,-1.0,160.0), foe(2,.Shoot,-1.4,0.4,150.0)], whip: 1.0 }
+    ]
+}
+
+fn stealth() -> Vec<Cut> {
+    [
+        Cut { name: "mantle", n: 12, place: .Roof, who: .Flip, hit: 5, x: -2.0, h: 0.0, az: -18.0, daz: 20.0, el: -4.0, d: 5.8, dd: -0.8, fov: 40.0, roll: -9.0, droll: 9.0, lock: 0.2, sound: "swish" },
+        Cut { name: "sprint", n: 12, place: .Roof, who: .Run, x: -3.0, h: 0.10, lock: 0.0, az: 10.0, daz: -16.0, el: 2.0, d: 3.9, fov: 38.0, roll: 4.0, streak: 0.8, angle: 180.0, sound: "steps" },
+        Cut { name: "sprint-feet", n: 8, place: .Roof, who: .Run, x: -2.0, h: -0.62, lock: 0.0, az: 34.0, el: 5.0, d: 1.9, fov: 46.0, roll: -9.0, streak: 0.8, angle: 178.0, fx: "splash", sound: "steps" },
+        Cut { name: "skylight", n: 16, place: .Roof, who: .Perch, h: 0.15, az: 74.0, daz: -34.0, el: -8.0, del: 16.0, d: 3.3, dd: -0.6, fov: 36.0, roll: 5.0, fx: "pane", storm: 6 },
+        Cut { name: "peek", n: 12, place: .Hall, foes: [foe(4,.Walk,-1.2,-1.6,90.0), foe(4,.Stand,1.0,-1.8,-60.0), foe(1,.Walk,3.6,1.4,-90.0), foe(2,.Idle,-3.8,0.8,60.0), foe(3,.Stand,0.4,1.6,180.0)], on: .Point, az: -10.0, daz: 24.0, el: 74.0, d: 9.4, dd: -1.6, fov: 48.0, roll: 14.0, droll: -14.0 },
+        Cut { name: "glass", n: 20, place: .Hall, who: .Fall, y: 6.2, hit: 5, freeze: 7, vel: V3 { y: -5.0 }, grav: -8.0, h: 0.1, lock: 0.4, az: 28.0, daz: -40.0, el: -44.0, del: 18.0, d: 4.8, dd: -0.6, fov: 48.0, roll: -12.0, droll: 16.0, fx: "glass", split: 0.8, sound: "glass", wind: V3 { y: 7.0 } },
+        Cut { name: "beam", n: 16, place: .Hall, who: .Perch, y: 5.6, h: 0.25, az: 58.0, daz: -34.0, el: -12.0, d: 3.1, dd: -0.7, fov: 36.0, roll: 7.0, fx: "girder" },
+        Cut { name: "reveal", n: 36, place: .Hall, foes: [foe(4,.Walk,-1.6,-1.6,90.0), foe(4,.Stand,1.0,-1.8,-60.0), foe(1,.Walk,4.2,0.6,-90.0), foe(2,.Idle,-3.8,0.8,60.0), foe(3,.Stand,0.2,1.2,180.0), foe(2,.Idle,3.0,-6.0,-20.0)], on: .Point, py: 1.2, pz: -1.4, az: 30.0, daz: -48.0, el: 30.0, del: -23.0, d: 13.0, dd: -5.5, fov: 40.0, roll: -5.0, droll: 5.0, snap: 1.2 },
+        Cut { name: "worker", n: 12, place: .Hall, foes: [foe(4,.Stand,-0.2,-1.8,20.0)], on: .Foe, h: 0.5, az: 40.0, daz: -20.0, el: 4.0, d: 2.3, dd: -0.4, fov: 34.0, roll: -4.0 },
+        Cut { name: "rifle", n: 8, place: .Hall, foes: [foe(2,.Idle,0.0,0.0,40.0)], on: .Foe, h: 0.24, px: 0.2, az: 24.0, daz: 14.0, el: 8.0, d: 1.35, fov: 34.0, roll: 9.0, sound: "clack" },
+        Cut { name: "boss", n: 12, place: .Hall, foes: [foe(3,.Stand,0.0,0.0,24.0)], on: .Foe, h: 0.78, az: -12.0, daz: 20.0, el: -11.0, d: 1.7, dd: -0.4, fov: 34.0, roll: 5.0, sound: "boss" },
+        Cut { name: "patrol", n: 12, place: .Hall, who: .Run, x: 1.2, z: 1.9, yaw: -90.0, foes: [foe(1,.Walk,-1.8,-4.6,90.0)], on: .Foe, h: 0.3, lock: 0.0, az: 8.0, el: 0.0, d: 6.2, fov: 36.0, dark: 0.5, sound: "swish" },
+        Cut { name: "shadow", n: 8, place: .Hall, who: .Run, x: -3.0, z: -3.0, h: 0.1, lock: 0.0, az: -30.0, el: -6.0, d: 3.4, fov: 40.0, roll: -8.0, streak: 0.8, angle: 180.0, dark: 0.7 },
+        Cut { name: "take-one", n: 16, place: .Hall, who: .Slam, hit: 9, pace: 1.2, x: -1.0, h: 0.1, az: 34.0, daz: -26.0, el: 14.0, del: -14.0, d: 4.6, dd: -1.0, fov: 38.0, roll: 6.0, foes: [foe(1,.Drop,1.5,0.0,90.0)], shock: 0.4, burst: 0.6, sound: "slam", fx: "dust" },
+        Cut { name: "take-two", n: 16, place: .Hall, who: .Hook, hit: 7, freeze: 2, on: .Mid, h: 0.45, az: -28.0, daz: 34.0, el: -4.0, d: 3.5, dd: -0.6, fov: 36.0, roll: -7.0, foes: [Foe { kind: 2, act: .Spun, yaw: 90.0, link: .Struck }], ink: 1, tone: 0, burst: 0.7, split: 0.9, sound: "punch" },
+        Cut { name: "heard", n: 8, place: .Hall, foes: [foe(2,.Alert,0.0,0.0,-40.0)], t0: -0.2, on: .Foe, h: 0.72, az: -10.0, daz: -16.0, el: -6.0, d: 1.7, fov: 34.0, roll: 7.0, sound: "clack" },
+        Cut { name: "lamp-one", n: 8, place: .Hall, foes: [foe(1,.Alert,0.8,0.0,-70.0), foe(2,.Alert,-0.8,-0.6,60.0)], on: .Point, py: 3.0, pz: -12.0, az: 6.0, el: -6.0, d: 14.0, dd: -1.5, fov: 42.0, roll: -5.0, dark: 0.35, fx: "lamp", sound: "lamp" },
+        Cut { name: "lamp-two", n: 8, place: .Hall, foes: [foe(1,.Alert,0.8,0.0,-70.0), foe(2,.Alert,-0.8,-0.6,60.0)], on: .Point, py: 4.0, pz: -9.0, az: -14.0, el: -12.0, d: 12.0, dd: -1.5, fov: 42.0, roll: 7.0, dark: 0.62, fx: "lamp", sound: "lamp" },
+        Cut { name: "lamp-three", n: 8, place: .Hall, foes: [foe(1,.Alert,0.8,0.0,-70.0), foe(2,.Alert,-0.8,-0.6,60.0)], on: .Point, py: 5.0, pz: -6.0, az: 18.0, el: -18.0, d: 10.0, dd: -1.5, fov: 42.0, roll: -9.0, dark: 0.86, fx: "lamp", sound: "lamp" },
+        Cut { name: "black", n: 16, place: .Hall, foes: [foe(1,.Alert,0.5,0.3,-90.0), foe(2,.Alert,-0.5,-0.3,90.0), foe(1,.Alert,0.0,-0.9,180.0)], t0: 0.3, on: .Point, py: 1.2, az: -60.0, daz: 84.0, el: 5.0, d: 4.6, dd: -0.8, fov: 38.0, roll: 5.0, dark: 0.90, sound: "heart" },
+        Cut { name: "awake", n: 28, place: .Hall, who: .Stand, hit: 10, pace: 0.5, after: 0.5, h: 0.80, az: 78.0, daz: -20.0, el: -5.0, d: 2.7, dd: -1.6, fov: 34.0, roll: -6.0, droll: 6.0, wake: -1.0, dark: 0.92, flash: 0.2, split: 0.8, sound: "visor" },
+        Cut { name: "panic", n: 16, place: .Hall, foes: [foe(1,.Shoot,0.5,0.3,-90.0), foe(2,.Shoot,-0.5,-0.3,90.0), foe(1,.Shoot,0.0,-0.9,160.0)], on: .Point, py: 1.3, az: 40.0, daz: -70.0, el: 10.0, d: 5.0, dd: -1.0, fov: 40.0, roll: -8.0, droll: 14.0, dark: 0.85, fx: "guns", sound: "guns" },
+        Cut { name: "take-three", n: 12, place: .Hall, who: .Round, hit: 5, freeze: 3, on: .Mid, h: 0.40, az: -12.0, daz: 24.0, el: -8.0, d: 3.9, dd: -0.6, fov: 38.0, roll: 8.0, foes: [struck(1,.Spun)], dark: 0.80, ink: 2, tone: 0, burst: 0.9, split: 1.0, word: "KRAK!", sound: "kick" }
+    ]
+}

@@ -4,6 +4,7 @@
 *.obj
 Nightfall-before-review.html
 first-cut/Nightfall.html
+comic-cut/Nightfall.html
 # Diagnostics and renders
 proof.cjs
 review.cjs

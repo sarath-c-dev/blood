@@ -1,0 +1,84 @@
+namespace nightfall
+
+test "two minutes, on the beat" {
+    let at: i64 = 0
+    for c in reel_cuts() {
+        assert c.n%4 == 0 && c.n >= 4
+        assert c.hit < c.n
+        if c.name == "impact" { assert at == 384 }
+        if c.name == "mantle" { assert at == 768 }
+        if c.name == "arena" { assert at == 1088 }
+        if c.name == "storm" { assert at == 1856 }
+        if c.name == "settle" { assert at == 2496 }
+        at = at+c.n
+    }
+    assert at == 2880
+}
+
+test "every blow lands where it should" {
+    let blows: i64 = 0
+    for c in reel_cuts() {
+        for f in c.foes {
+            if f.link != .Free {
+                let me = body(c.who,0.0,v3(c.x,c.y,c.z),c.yaw)
+                let him = body(f.act,0.0,foe_root(c,f),f.yaw)
+                let gap = match f.link {
+                    .Struck => { let h = reach(me,limb_of(c.who)); minus(h,spot_on(him,h.y)) },
+                    .Strikes => { let h = reach(him,limb_of(f.act)); minus(h,spot_on(me,h.y)) },
+                    _ => minus(reach(me,limb_of(c.who)),reach(him,limb_of(f.act)))
+                }
+                let flat = std.f64.sqrt(gap.x*gap.x+gap.z*gap.z)
+                // A strike meets the surface of the armour. Weapons meet weapons.
+                if f.link == .Clash { assert flat < 0.02 } else { assert flat < 0.19 }
+                // A leg sweep is meant to pass under everything else.
+                if c.who != .Sweep { assert std.f64.abs(gap.y) < 0.16 }
+                blows = blows+1
+            }
+        }
+    }
+    assert blows > 45
+}
+
+test "feet stay on their floor" {
+    for m in [Move.Stand,Move.Guard,Move.Jab,Move.Cross,Move.Hook,Move.Kick,Move.Block,Move.Duck,Move.Arc,Move.Attack,Move.Side,Move.Run,Move.Walk,Move.Charge,Move.Idle,Move.Shoot,Move.Shroud,Move.Sweep] {
+        for i in 0..40 {
+            let b = body(m,-0.5+i.to_f64()*0.03,v3(0.0,0.0,0.0),30.0)
+            assert !b.air
+            assert std.f64.abs(b.pos.y-stand(b.p)) < 0.001
+            assert b.pos.y > 0.30 && b.pos.y < 1.05
+        }
+    }
+}
+
+test "the camera stays inside the set and on its side of the fight" {
+    let index: i64 = 0
+    for c in reel_cuts() {
+        for k in 0..c.n {
+            let s = film(c,index,k,0.0)
+            assert s.eye.y > floor_of(c.place)+0.12
+            if c.place == .Hall { assert std.f64.abs(s.eye.x) < 7.3 && s.eye.y < 10.9 }
+            assert s.fov > 12.0 && s.fov < 85.0
+        }
+        if c.foes.len() > 0 && c.foes[0].link != .Free {
+            assert std.f64.abs(c.az) < 90.0 && std.f64.abs(c.az+c.daz) < 90.0
+        }
+        index = index+1
+    }
+}
+
+test "the cape holds together" {
+    let take = shoot_all(reel_cuts())
+    assert take.shots.len() == 2880
+    let worst = 0.0
+    for sheet in take.cloths {
+        if sheet.len() > 0 {
+            for r in 1..14u64 {
+                for c in 0..11u64 {
+                    let l = size_of(minus(sheet[r*11+c],sheet[(r-1)*11+c]))
+                    worst = higher(worst,l)
+                }
+            }
+        }
+    }
+    assert worst < DROP*1.13
+}
