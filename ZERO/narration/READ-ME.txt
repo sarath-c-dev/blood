@@ -1,0 +1,3 @@
+Record each line of the film as its own file and put it here: 01.m4a to 29.m4a.
+wav, mp3, aac, ogg and webm also work. Then run reel.exe in the folder above.
+The list of lines and their times is in README.md.

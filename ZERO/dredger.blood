@@ -1,0 +1,49 @@
+namespace zero
+
+// The Dredger. One body, one geography, for the whole film. Lengths run along
+// its axis from the throat: the heart sits at -62, the ram slides in a sleeve
+// and two tendons tie the ram's base to the throat.
+const RAM: f64 = 60.0
+const HEART: f64 = -62.0
+const ROOT_OF_RAM: f64 = 95.0   // Where its throat sits in orbit, along +X.
+const FIRE: f64 = 3636.0
+const CATCH: f64 = 3714.0
+const STALL: f64 = 3850.0
+const CUT_ONE: f64 = 3972.0
+const CUT_TWO: f64 = 4014.0
+const RELEASE: f64 = 4116.0
+const CAVE: f64 = 4160.0
+struct Beast { jaws: Vec<f64>, ram: f64, heart: f64, crush: f64 }
+
+// How far the ram's face stands out from the throat.
+fn ram_at(f: f64) -> f64 {
+    if f < 3510.0 {
+        if f < 2310.0 { return lerp(24.0,9.0,ease(f,2224.0,2252.0))+0.5*std.f64.sin(f*0.1) }
+        return curve([(2310.0,8.0),(3210.0,8.0),(3236.0,8.0),(3262.0,18.0),(3300.0,18.0),(3330.0,10.0),(3360.0,10.0),(3509.0,10.0)],f)
+    }
+    if f < FIRE { return 10.0-4.0*ease(f,3600.0,3632.0) }
+    if f < CATCH { let u = (f-FIRE)/(CATCH-FIRE); return 6.0+89.0*std.f64.pow(u,1.7) }
+    // The blow, then a long loss of speed down to nothing.
+    if f < CATCH+2.0 { return 95.0+0.05*(f-CATCH) }
+    if f < STALL { let u = (f-CATCH-2.0)/(STALL-CATCH-2.0); return 95.1+44.9*(1.0-std.f64.pow(1.0-u,2.6)) }
+    if f < 4050.0 { return 140.0 }
+    if f < 4094.0 { return 140.0+0.5*ease(f,4050.0,4092.0) }
+    if f < 4100.0 { return 140.5 }
+    if f < RELEASE { return 140.5-0.62*std.f64.pow((f-4100.0)/16.0,2.0) }
+    // Back up its own channel. The base meets the heart at 4160.
+    let u = (f-RELEASE)/(CAVE-RELEASE)
+    if f < CAVE { return 139.88-141.0*(0.12*u+0.88*u*u) }
+    -1.2-8.0*ease(f,CAVE,CAVE+20.0)
+}
+fn beast(f: f64) -> Beast {
+    let j = if f < 2310.0 { [ease(f,2160.0,2182.0),ease(f,2180.0,2202.0),ease(f,2200.0,2222.0)] }
+        else if f < 2460.0 { [0.0f64,0.0,0.0] }
+        else if f < 2910.0 { let b = 0.50+0.05*std.f64.sin(f*0.05); [b,b*0.94,b*1.04] }
+        else if f < 3060.0 { let p = 0.24*span(f,3020.0,3027.0,3036.0,3046.0); [p,p,p] }
+        else if f < 3210.0 { let s = 1.15*span(f,3080.0,3097.0,3110.0,3140.0); [s,0.05,0.05] }
+        else if f < 3360.0 { let o = ease(f,3222.0,3250.0)*(1.0-0.9*ease(f,3302.0,3330.0)); [o,o,o] }
+        else { [1.0f64,1.0,1.0] }
+    Beast { jaws: [j[0],j[1],j[2]], ram: ram_at(f), heart: 1.0+0.10*std.f64.sin(f*0.35)+0.06*std.f64.sin(f*0.70), crush: ease(f,CAVE,CAVE+34.0) }
+}
+// The point of the ram's face that meets his palm, in the orbit's world.
+fn face_x(f: f64) -> f64 { ROOT_OF_RAM-ram_at(f) }

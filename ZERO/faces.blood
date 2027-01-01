@@ -1,0 +1,106 @@
+namespace zero
+
+// Speech and blinking. Lines carry the script's times. Narration (vo) never
+// moves a mouth.
+struct Line { who: i64, a: f64, b: f64, vo: bool = false, text: str }
+fn lines() -> Vec<Line> {
+    [
+        Line { who: 0, a: 0.35, b: 3.55, vo: true, text: "The first time I did this, I broke a window." },
+        Line { who: 0, a: 4.25, b: 6.90, vo: true, text: "Everybody's born with one power." },
+        Line { who: 0, a: 7.10, b: 9.55, vo: true, text: "Six tests. Still zero." },
+        Line { who: 0, a: 10.30, b: 12.45, vo: true, text: "I got very good at stairs." },
+        Line { who: 0, a: 12.90, b: 15.70, vo: true, text: "Veer waited at the top. Every day." },
+        Line { who: 0, a: 16.40, b: 18.10, vo: true, text: "My sister got weather." },
+        Line { who: 0, a: 19.00, b: 20.30, vo: true, text: "Very local." },
+        Line { who: 1, a: 22.10, b: 24.95, text: "When you learn to fly, take me above it." },
+        Line { who: 0, a: 25.05, b: 26.15, text: "Tara, I can't—" },
+        Line { who: 1, a: 26.30, b: 27.60, text: "I said when." },
+        Line { who: 2, a: 28.40, b: 30.45, text: "Zero! Show them your trick." },
+        Line { who: 0, a: 30.75, b: 31.55, text: "Which one?" },
+        Line { who: 2, a: 32.00, b: 33.20, text: "Getting back up." },
+        Line { who: 0, a: 39.10, b: 40.40, text: "I didn't mean to." },
+        Line { who: 0, a: 44.35, b: 45.70, text: "Veer! You okay?" },
+        Line { who: 2, a: 46.50, b: 48.15, text: "You caught my punch." },
+        Line { who: 1, a: 48.65, b: 50.45, text: "Do you do anything else?" },
+        Line { who: 0, a: 54.25, b: 55.65, text: "Apparently." },
+        Line { who: 0, a: 56.30, b: 58.50, vo: true, text: "Whatever hit me, I could keep." },
+        Line { who: 0, a: 59.05, b: 60.70, vo: true, text: "Or give back." },
+        Line { who: 1, a: 64.05, b: 65.50, text: "Okay. My turn." },
+        Line { who: 1, a: 74.00, b: 76.60, text: "Aadi... where's the rest of the moon?" },
+        Line { who: 0, a: 82.40, b: 84.00, text: "I still owe you a ride." },
+        Line { who: 1, a: 84.20, b: 85.90, text: "Then come back." },
+        Line { who: 0, a: 114.00, b: 116.40, vo: true, text: "I could still get clear." },
+        Line { who: 0, a: 118.05, b: 120.50, vo: true, text: "She couldn't." },
+        Line { who: 2, a: 142.40, b: 144.20, text: "That's Aadi." },
+        Line { who: 0, a: 147.55, b: 149.35, text: "Going up?" },
+        Line { who: 1, a: 156.65, b: 158.10, text: "Oh, come ON." }
+    ]
+}
+// Each letter holds a shape for a while. The five shapes: closed lips, narrow
+// consonant, open vowel, wide and round.
+fn letter(c: u8) -> (f64,f64,f64,f64) {
+    // open, wide, round, weight
+    if c == 97 || c == 65 { (0.85,0.25,0.0,2.3) }
+    else if c == 101 || c == 69 || c == 105 || c == 73 || c == 121 { (0.45,0.75,0.0,2.0) }
+    else if c == 111 || c == 79 || c == 117 || c == 85 { (0.62,0.0,0.9,2.3) }
+    else if c == 119 || c == 87 { (0.22,0.0,1.0,1.3) }
+    else if c == 109 || c == 98 || c == 112 || c == 102 || c == 118 || c == 77 || c == 86 { (0.0,0.1,0.0,1.1) }
+    else if c == 32 { (0.10,0.1,0.0,0.45) }
+    else if c == 46 || c == 44 || c == 33 || c == 63 { (0.0,0.0,0.0,1.7) }
+    else if c == 39 || c > 127 { (0.1,0.1,0.0,0.3) }
+    else { (0.24,0.35,0.05,0.9) }
+}
+fn mouth(who: i64, f: f64) -> Face {
+    let out = Face {}
+    for l in lines() {
+        if l.who == who && !l.vo {
+            let t0 = l.a*30.0
+            let t1 = l.b*30.0-2.0
+            if f > t0-3.0 && f < t1+4.0 {
+                let all = 0.0
+                for i in 0..l.text.len() { all = all+letter(l.text.byte(i)).3 }
+                // Lips blend from shape to shape, about three frames wide.
+                let hold = 0.0
+                for j in 0..7 {
+                    let w = 1.0-std.f64.abs(j.to_f64()-3.0)/4.0
+                    let u = (f+(j.to_f64()-3.0)*0.55-t0)/(t1-t0)*all
+                    hold = hold+w
+                    if u > 0.0 && u < all {
+                        let at = 0.0
+                        for i in 0..l.text.len() {
+                            let s = letter(l.text.byte(i))
+                            if u >= at && u < at+s.3 {
+                                out.open = out.open+w*s.0
+                                out.wide = out.wide+w*s.1
+                                out.round = out.round+w*s.2
+                            }
+                            at = at+s.3
+                        }
+                    }
+                }
+                out.open = out.open/hold
+                out.wide = out.wide/hold
+                out.round = out.round/hold
+            }
+        }
+    }
+    out
+}
+// A blink every three seconds or so, never inside the moments listed here.
+fn open_eyed(f: f64) -> bool {
+    for r in [(1088.0f64,1240.0f64),(1768.0,1796.0),(2600.0,2760.0),(3096.0,3110.0),(3600.0,3860.0),(3930.0,4130.0),(4680.0,4764.0)] { if f > r.0 && f < r.1 { return true } }
+    false
+}
+fn blink(kind: i64, f: f64) -> f64 {
+    if open_eyed(f) { return 1.0 }
+    let gap = 83.0+11.0*kind.to_f64()
+    let n = std.f64.floor(f/gap)
+    let at = (n+0.25+0.5*std.f64.abs(std.f64.sin(n*12.9+kind.to_f64()*4.7)))*gap
+    let d = f-at
+    if d < 0.0 || d > 6.0 { 1.0 } else if d < 2.0 { 1.0-d/2.0 } else if d < 3.0 { 0.0 } else { (d-3.0)/3.0 }
+}
+fn face_at(kind: i64, x: Face, f: f64) -> Face {
+    let m = mouth(kind,f)
+    let b = blink(kind,f)
+    Face { lu: x.lu*b, ru: x.ru*b, open: higher(x.open,m.open), wide: unit(x.wide+m.wide), round: unit(x.round+m.round), ..x }
+}

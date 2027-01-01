@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ZERO</title>
+<style>
+*{box-sizing:border-box}html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#0b0f20;color:#fff6e2;font-family:Georgia,"Times New Roman",serif}
+body{display:grid;place-items:center}#cinema{position:relative;width:min(100vw,177.77778vh);aspect-ratio:16/9;isolation:isolate;overflow:hidden;container-type:inline-size;background:#141b38}canvas{display:block;width:100%;height:100%}button,input{cursor:pointer;color:inherit;font:inherit}button{background:none;border:none;display:flex;align-items:center;justify-content:center;padding:0}button:focus-visible,input:focus-visible{outline:2px solid #ffc24a;outline-offset:3px}
+#cover{position:absolute;inset:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;padding:0 0 7.5% 6.5%;background:linear-gradient(28deg,rgba(20,27,56,.96),rgba(20,27,56,.55) 40%,transparent 66%);text-align:left;transition:opacity .32s}
+#cover.out,nav.out{opacity:0;pointer-events:none;visibility:hidden}#cover svg{width:38cqw;overflow:visible}
+#go{margin-top:2.4cqw;display:flex;align-items:center;gap:1.3cqw;font-size:1.35cqw}#go i{display:grid;place-items:center;width:3.6cqw;height:3.6cqw;background:#f4e6c8;color:#141b38;border-radius:50%;transition:transform .2s,background .2s}
+#go i:after{content:"";width:0;height:0;border-left:1.1cqw solid;border-top:.7cqw solid transparent;border-bottom:.7cqw solid transparent;margin-left:.26cqw}#go small{color:#d9cdb2;font-size:.86em}#cover:hover i{transform:scale(1.08);background:#ffc24a}
+nav{position:absolute;bottom:0;left:0;width:100%;padding:5cqw 3cqw 1.5cqw;display:flex;align-items:center;gap:1.3cqw;transition:opacity .2s;background:linear-gradient(transparent,#0b0f20d8)}
+nav button{width:3cqw;height:3cqw}nav button:hover{color:#ffc24a}nav svg{width:1.9cqw;height:1.9cqw;fill:currentColor;stroke-linejoin:round}#cc{font:700 1.25cqw Arial,sans-serif}
+#seek{flex:1;appearance:none;-webkit-appearance:none;height:.28cqw;margin:0 .6cqw;background:linear-gradient(to right,#ffc24a var(--done,0%),#f4e6c855 var(--done,0%));border-radius:1cqw}#seek::-webkit-slider-thumb{appearance:none;width:.95cqw;height:.95cqw;background:#fff6e2;border-radius:50%}
+time{font-size:1.05cqw;font-variant-numeric:tabular-nums}#cinema.hide{cursor:none}#status{position:absolute;left:6.5%;bottom:2.6%;font-size:1.2cqw;color:#f4e6c8;text-shadow:0 0 .5cqw #0b0f20}
+#subs{position:absolute;left:0;right:0;bottom:6.6%;text-align:center;font-weight:600;font-size:2.3cqw;line-height:1.2;pointer-events:none;color:#fff6e2;-webkit-text-stroke:.46cqw rgba(12,14,30,.92);paint-order:stroke fill}#subs.vo{font-style:italic}nav:not(.out)~#subs{bottom:11.5%}
+</style></head><body>
+<main id="cinema" aria-label="ZERO, a two minute forty second animated short">
+<canvas id="movie" width="1920" height="1080" aria-label="A boy in a saffron cape carries his little sister above the clouds"></canvas>
+<button id="cover" aria-label="Play ZERO" disabled>
+<svg viewBox="0 0 860 300" role="img" aria-label="ZERO"><g fill="none" stroke="#f4e6c8" stroke-width="38" stroke-linecap="round" stroke-linejoin="round"><path d="M30 34Q130 24 196 30Q110 150 32 262Q120 256 206 262M266 34Q262 150 266 262M268 34Q340 28 404 32M268 146Q330 140 380 144M266 262Q340 256 410 260M470 34Q464 150 470 262M472 34C640 10 640 178 476 160M500 164Q560 210 596 262"/><ellipse cx="742" cy="148" rx="92" ry="116"/></g><circle cx="742" cy="148" r="13" fill="#bfe8f2"/></svg>
+<span id="go"><i></i><span>Play film</span><small>2 min 40 s</small></span></button>
+<nav id="controls" class="out" aria-label="Playback">
+<button id="play" title="Play or pause (Space)" aria-label="Play or pause"></button>
+<button id="restart" title="Replay (R)" aria-label="Replay"><svg viewBox="0 0 24 24"><path d="M3 4v7h7L7 8a7 7 0 1 1-1.6 7H3a9.3 9.3 0 1 0 2.4-8.7Z"/></svg></button>
+<input id="seek" type="range" min="0" max="4800" value="0" aria-label="Seek by frame">
+<time id="counter">0:00 / 2:40</time>
+<button id="cc" title="Subtitles (C)" aria-label="Subtitles" aria-pressed="true">CC</button>
+<button id="sound" title="Mute (M)" aria-label="Mute"></button>
+<button id="save" title="Save as MP4 (takes several minutes)" aria-label="Save as MP4"><svg viewBox="0 0 24 24"><path d="M10 3h4v9h4l-6 6-6-6h4ZM4 19h16v2.4H4Z"/></svg></button>
+<button id="full" title="Fullscreen (F)" aria-label="Fullscreen"><svg viewBox="0 0 24 24" fill="none"><path d="M3 10V4H9M15 4h6v6M21 14v6h-6M9 20H3V14" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+</nav><div id="subs" aria-live="off"></div><div id="status" role="status">Loading ZERO…</div></main><script>
+"use strict";

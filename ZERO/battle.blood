@@ -1,0 +1,152 @@
+namespace zero
+
+// Shots 19 to 28, and the opening. In orbit the point where the ram meets his
+// palm is the origin at frame 3714. The ram fires along -X, from screen right.
+
+// ---- 19. How fast.
+fn race_at(f: f64) -> V3 {
+    glide([Dot { f: 2752.0, p: v3(-10.0,13.0,0.5) }, Dot { f: 2760.0, p: v3(0.0,14.0,0.0) }, Dot { f: 2784.0, p: v3(32.0,17.5,-3.0) }, Dot { f: 2804.0, p: v3(60.0,22.0,-8.5) }, Dot { f: 2828.0, p: v3(94.0,31.0,4.5) }, Dot { f: 2846.0, p: v3(121.0,41.0,2.0) }, Dot { f: 2858.0, p: v3(139.0,49.0,0.0) }, Dot { f: 2876.0, p: v3(162.0,76.0,0.0) }, Dot { f: 2890.0, p: v3(176.0,110.0,0.0) }, Dot { f: 2910.0, p: v3(190.0,166.0,0.0) }, Dot { f: 2920.0, p: v3(196.0,196.0,0.0) }],f)
+}
+fn bank_at(f: f64) -> f64 { curve([(2750.0,0.0),(2776.0,-6.0),(2792.0,-46.0),(2804.0,-20.0),(2814.0,40.0),(2826.0,34.0),(2840.0,0.0),(2849.0,20.0),(2857.0,74.0),(2868.0,20.0),(2880.0,0.0),(2912.0,0.0)],f) }
+fn aadi_race(f: f64) -> Player {
+    let v = times(minus(race_at(f+1.0),race_at(f-1.0)),0.5)
+    let heading = atan2d(v.x,v.z)
+    let climb = atan2d(v.y,std.f64.sqrt(v.x*v.x+v.z*v.z))
+    let k = play([
+        Key { f: 2760.0, p: Pose { lean: -14.0, nod: -52.0, la: 168.0, lb: 174.0, lo: 8.0, ra: -6.0, rb: 30.0, ro: 20.0, lc: 0.3, rc: 0.6, lt: -6.0, lk: -16.0, rt: 10.0, rk: -40.0, lf: -50.0, rf: -44.0 } },
+        Key { f: 2800.0, p: Pose { lean: -12.0, nod: -50.0, la: 158.0, lb: 168.0, lo: 14.0, ra: -14.0, rb: 20.0, ro: 30.0, lc: 0.3, rc: 0.5, lt: 4.0, lk: -30.0, rt: -4.0, rk: -14.0, ls: 12.0, lf: -50.0, rf: -44.0 } },
+        Key { f: 2824.0, p: Pose { lean: -16.0, nod: -54.0, la: 172.0, lb: 176.0, lo: 6.0, ra: 8.0, rb: 50.0, ro: 26.0, lc: 0.3, rc: 0.5, lt: -6.0, lk: -14.0, rt: 16.0, rk: -44.0, rs: 14.0, lf: -50.0, rf: -44.0 } },
+        Key { f: 2857.0, p: Pose { lean: 4.0, nod: -36.0, la: 120.0, lb: 150.0, lo: 4.0, ra: -4.0, rb: 40.0, ro: 8.0, lc: 0.4, rc: 0.6, lt: 20.0, lk: -50.0, rt: 6.0, rk: -30.0, lf: -40.0, rf: -44.0 } },
+        Key { f: 2878.0, p: Pose { lean: -16.0, nod: -46.0, la: 170.0, lb: 174.0, lo: 6.0, ra: 166.0, rb: 172.0, ro: 6.0, lc: 0.7, rc: 0.7, lt: -4.0, lk: -12.0, rt: -2.0, rk: -18.0, lf: -54.0, rf: -54.0 } },
+        Key { f: 2909.0, p: Pose { lean: -8.0, nod: -20.0, la: 60.0, lb: 74.0, lo: 40.0, ra: 40.0, rb: 60.0, ro: 44.0, lc: 0.2, rc: 0.2, lt: 10.0, lk: -30.0, rt: 30.0, rk: -40.0, lf: -40.0, rf: -40.0 } }
+    ],f)
+    let b = bank_at(f)
+    let a = with(k,0,feel([Mood { f: 2760.0, x: Face { li: -0.7, ri: -0.7, lu: 0.8, ru: 0.8, low: 0.3, wide: 0.3 } }, Mood { f: 2860.0, x: Face { li: -0.8, ri: -0.8, lu: 0.7, ru: 0.7, low: 0.4, wide: 0.6 } }, Mood { f: 2909.0, x: Face { li: 0.3, ri: 0.3, lo: 0.3, ro: 0.3, lu: 1.1, ru: 1.1, open: 0.12 } }],f),f)
+    a.pos = race_at(f)
+    a.yaw = heading
+    a.tum = 90.0-climb-10.0
+    // Eyes first, then ribs, then pelvis. The legs sweep round last.
+    a.p.hy = b
+    a.p.twist = 0.6*(bank_at(f+4.0)-b)
+    a.p.turn = 0.35*bank_at(f+7.0)
+    a.p.ls = a.p.ls-0.14*bank_at(f-4.0)
+    a.p.rs = a.p.rs+0.14*bank_at(f-4.0)
+    a.charge = 0.5
+    Player { act: a, looks: [Mark { f: 0.0, p: race_at(f+16.0), hw: 0.0 }] }
+}
+
+// ---- 20 to 23. Bad angle, the blow, the opening.
+fn prowl_at(f: f64) -> V3 {
+    glide([Dot { f: 2905.0, p: v3(-44.0,3.0,31.0) }, Dot { f: 2940.0, p: v3(-24.0,4.5,29.0) }, Dot { f: 2974.0, p: v3(-6.0,3.0,28.0) }, Dot { f: 2990.0, p: v3(-1.0,6.5,28.5) }, Dot { f: 3010.0, p: v3(-4.0,9.5,30.0) }, Dot { f: 3040.0, p: v3(-5.0,9.8,30.0) }, Dot { f: 3097.0, p: v3(-4.2,9.4,30.0), e: .Stop }, Dot { f: 3100.0, p: v3(-5.2,8.9,30.1) }, Dot { f: 3130.0, p: v3(-17.0,2.0,31.0) }, Dot { f: 3210.0, p: v3(-34.0,-7.0,32.0) }, Dot { f: 3232.0, p: v3(-36.5,-8.0,32.0), e: .Stop }, Dot { f: 3360.0, p: v3(-36.7,-8.1,32.0) }],f)
+}
+const STRUCK: f64 = 3097.0
+fn aadi_prowl(f: f64) -> Player {
+    let cruise = Pose { lean: -12.0, nod: -52.0, la: 166.0, lb: 172.0, lo: 8.0, ra: -8.0, rb: 26.0, ro: 20.0, lc: 0.4, rc: 0.6, lt: -4.0, lk: -16.0, rt: 12.0, rk: -40.0, lf: -50.0, rf: -44.0 }
+    let hover = Pose { lean: 2.0, nod: -4.0, la: 10.0, lb: 50.0, lo: 30.0, ra: 20.0, rb: 60.0, ro: 30.0, lc: 0.3, rc: 0.3, lt: 24.0, lk: -30.0, rt: 4.0, rk: -44.0, lf: -30.0, rf: -40.0 }
+    let limp = Pose { lean: 16.0, side: -20.0, nod: 20.0, la: 60.0, lb: 70.0, lo: 60.0, ra: 90.0, rb: 110.0, ro: 50.0, lc: 0.15, rc: 0.15, lt: 50.0, lk: -10.0, rt: 30.0, rk: -44.0, lf: -30.0, rf: -30.0, ls: 14.0, rs: 12.0 }
+    let k = play([
+        Key { f: 2910.0, p: cruise, tum: 74.0, yaw: 94.0 }, Key { f: 2928.0, p: Pose { la: 20.0, lb: 30.0, ..cruise }, tum: 70.0, yaw: 96.0 }, Key { f: 2972.0, p: Pose { la: 10.0, lb: 30.0, lo: 30.0, ..cruise }, tum: 66.0, yaw: 98.0 },
+        Key { f: 2984.0, p: Pose { hy: -70.0, lean: 6.0, la: 40.0, lb: 90.0, lo: 40.0, lt: 40.0, ..cruise }, tum: 40.0, yaw: 96.0 }, Key { f: 2998.0, p: Pose { hy: -20.0, ..hover }, tum: 6.0, yaw: 94.0 }, Key { f: 3022.0, p: hover, tum: 2.0, yaw: 92.0 }, Key { f: 3050.0, p: Pose { lean: 10.0, nod: -2.0, la: 20.0, lb: 60.0, ..hover }, tum: 4.0, yaw: 92.0 },
+        Key { f: 3090.0, p: Pose { lean: 8.0, ..hover }, tum: 4.0, yaw: 92.0, e: .Stop }, Key { f: 3096.0, p: Pose { lean: 2.0, twist: 24.0, turn: 40.0, lu: 0.7, la: 40.0, lb: 90.0, ..hover }, tum: 2.0, yaw: 94.0, e: .Stop },
+        // Folded round the blow. The head follows, then the knees whip through.
+        Key { f: 3100.0, p: Pose { lean: 24.0, side: 34.0, nod: 10.0, tilt: -30.0, la: 30.0, lb: 50.0, lo: 70.0, ra: 50.0, rb: 50.0, ro: 60.0, lt: 30.0, lk: 10.0, rt: 20.0, rk: -10.0 }, tum: -6.0, yaw: 96.0, roll: 10.0 },
+        Key { f: 3108.0, p: Pose { lean: 34.0, side: 10.0, nod: 30.0, tilt: 20.0, la: 90.0, lb: 90.0, lo: 50.0, ra: 100.0, rb: 110.0, ro: 50.0, lt: 84.0, lk: 50.0, rt: 74.0, rk: 20.0 }, tum: -60.0, yaw: 104.0, roll: 26.0 },
+        Key { f: 3150.0, p: limp, tum: -210.0, yaw: 120.0, roll: 30.0 },
+        Key { f: 3209.0, p: Pose { nod: 10.0, ..limp }, tum: -344.0, yaw: 108.0, roll: 16.0 },
+        Key { f: 3212.0, p: limp, tum: -346.0, yaw: 106.0, roll: 14.0 },
+        Key { f: 3230.0, p: Pose { lean: 6.0, nod: 0.0, la: 84.0, lb: 90.0, lo: 76.0, ra: 10.0, rb: 70.0, ro: 40.0, lc: 0.05, ld: 0.8, rc: 0.3, lt: 74.0, lk: -10.0, rt: -4.0, rk: -50.0, lf: -30.0, rf: -40.0 }, tum: -360.0, yaw: 92.0 },
+        Key { f: 3270.0, p: Pose { lean: 6.0, nod: 0.0, la: 30.0, lb: 70.0, lo: 30.0, ra: 20.0, rb: 80.0, ro: 24.0, lc: 0.3, rc: 0.3, lt: 30.0, lk: -30.0, rt: 0.0, rk: -50.0, lf: -30.0, rf: -40.0 }, tum: -360.0, yaw: 90.0 },
+        Key { f: 3359.0, p: Pose { lean: 4.0, nod: 0.0, lu: 0.5, ru: 0.5, la: 20.0, lb: 76.0, lo: 20.0, ra: 20.0, rb: 86.0, ro: 20.0, lc: 0.6, rc: 0.6, lt: 20.0, lk: -30.0, rt: 0.0, rk: -44.0, lf: -30.0, rf: -40.0 }, tum: -360.0, yaw: 90.0 }
+    ],f)
+    let x = feel([Mood { f: 2910.0, x: Face { li: -0.8, ri: -0.8, lu: 0.8, ru: 0.8, low: 0.3 } }, Mood { f: 2980.0, x: Face { li: 0.3, ri: 0.3, lu: 1.1, ru: 1.1, open: 0.2 } }, Mood { f: 3030.0, x: Face { li: -0.2, ri: -0.2, lu: 1.05, ru: 1.05 } }, Mood { f: 3090.0, x: Face { li: -0.3, ri: -0.3, lu: 0.95, ru: 0.95 }, e: .Stop }, Mood { f: 3096.0, x: Face { li: 0.9, ri: 0.9, lo: 0.8, ro: 0.8, lu: 1.25, ru: 1.25, open: 0.3 } }, Mood { f: 3100.0, x: Face { li: -0.6, ri: -0.6, lu: 0.0, ru: 0.0, low: 0.9, open: 0.9, wide: 0.3 } }, Mood { f: 3130.0, x: Face { li: 0.6, ri: 0.6, lu: 0.25, ru: 0.25, open: 0.35 } }, Mood { f: 3212.0, x: Face { li: 0.5, ri: 0.5, lu: 0.5, ru: 0.5, open: 0.3, wide: 0.3 } },
+        Mood { f: 3232.0, x: Face { li: -0.2, ri: -0.2, lu: 1.0, ru: 1.0, wide: 0.5, open: 0.12 } }, Mood { f: 3290.0, x: Face { li: 0.3, ri: 0.3, lo: 0.3, ro: 0.3, lu: 1.12, ru: 1.12, open: 0.08 } }, Mood { f: 3336.0, x: Face { li: 0.9, ri: 0.9, lo: 0.3, ro: 0.3, lu: 1.2, ru: 1.2, open: 0.12, smile: -0.3 } }, Mood { f: 3359.0, x: Face { li: 1.0, ri: 1.0, lo: 0.2, ro: 0.2, lu: 1.15, ru: 1.15, smile: -0.35 } }],f)
+    let a = with(k,0,x,f)
+    a.pos = prowl_at(f)
+    if f >= 2910.0 && f < 2982.0 { a.charge = lerp(0.55,0.1,ease(f,2930.0,2976.0)) } else { a.charge = 0.15+0.25*ease(f,3098.0,3102.0)*(0.6+0.4*std.f64.sin(f*0.9)) }
+    let sock = v3(61.0,2.0,-6.0)
+    Player { act: a, looks: [Mark { f: 0.0, p: rake_at(f), hw: 0.0 }, Mark { f: 2984.0, p: sock, hw: 0.4 }, Mark { f: 3010.0, p: sock, hw: 0.7 }, Mark { f: 3088.0, p: v3(-10.0,14.0,16.0), hw: 0.5 }, Mark { f: 3100.0, p: plus(a.pos,v3(0.0,-3.0,2.0)), hw: 0.0 }, Mark { f: 3216.0, p: v3(64.0,0.0,-11.0), hw: 0.9 }, Mark { f: 3340.0, p: v3(20.0,-4.0,20.0), hw: 0.5 }] }
+}
+// Where his eyes rake the closed shell.
+fn rake_at(f: f64) -> V3 { glide([Dot { f: 2928.0, p: v3(64.0,20.0,6.0) }, Dot { f: 2946.0, p: v3(61.5,4.0,-4.0) }, Dot { f: 2962.0, p: v3(64.0,-12.0,10.0) }, Dot { f: 2976.0, p: v3(66.0,6.0,18.0) }],f) }
+
+// ---- 23. Tara, under the stairs, far below.
+fn tara_shelter(f: f64) -> Player {
+    let d = ease(f,3470.0,3490.0)
+    let p = Pose { lean: 14.0+6.0*d, hp: 8.0, nod: 4.0-20.0*ease(f,3478.0,3492.0), lc: 0.45, rc: 0.45, lu: 0.7, ru: 0.7 }
+    let a = Act { kind: 1, pos: v3(-3.05,0.60,-1.72), yaw: 18.0, p, face: face_at(1,feel([Mood { f: 3425.0, x: Face { li: 0.9, ri: 0.9, lu: 1.0, ru: 1.0, smile: -0.2 } }, Mood { f: 3474.0, x: Face { li: 0.9, ri: 0.9, lu: 1.0, ru: 1.0, smile: -0.2 } }, Mood { f: 3486.0, x: Face { li: 1.0, ri: 1.0, lo: 0.6, ro: 0.6, lu: 1.25, ru: 1.25, open: 0.2 } }],f),f) }
+    a.lf = rest(v3(-2.97,0.0,-1.74),14.0)
+    a.rf = rest(v3(-3.12,0.0,-1.70),24.0)
+    let t = shelter_tin(f)
+    a.lh = Goal { w: 1.0, p: plus(t,v3(0.082,0.0,0.0)), at: v3(0.0,-0.050,0.014), f: norm3(v3(0.0,0.35,0.9)), n: v3(-1.0,0.0,0.0), pole: v3(0.7,-0.9,-0.2) }
+    a.rh = Goal { w: 1.0, p: plus(t,v3(-0.082,0.0,0.0)), at: v3(0.0,-0.050,0.014), f: norm3(v3(0.0,0.35,0.9)), n: v3(1.0,0.0,0.0), pole: v3(-0.7,-0.9,-0.2) }
+    Player { act: a, looks: [Mark { f: 0.0, p: plus(t,v3(0.1,0.1,0.3)), hw: 0.5 }, Mark { f: 3462.0, p: t, hw: 0.5 }, Mark { f: 3484.0, p: v3(-2.0,5.0,2.0), hw: 0.7 }] }
+}
+fn shelter_tin(f: f64) -> V3 { v3(-2.98,0.83+0.006*std.f64.sin(f*2.1)*ease(f,3462.0,3486.0),-1.46) }
+
+// ---- 24 to 28. The choice, the catch, the hold, the cut and the return.
+fn touch_orbit(f: f64) -> V3 {
+    let shake = (1.0-ease(f,3700.0,3712.0)*0.7)*0.006*ease(f,3588.0,3596.0)*(1.0-ease(f,3716.0,3720.0))+0.0025*ease(f,3718.0,3730.0)*(1.0-ease(f,4094.0,4104.0))
+    let j = v3(0.2*shake*std.f64.sin(f*1.9),shake*std.f64.sin(f*2.3),shake*std.f64.cos(f*2.9))
+    if f < CATCH { plus(v3(0.0,0.0,0.0),j) } else if f < RELEASE { v3(face_x(f),j.y,j.z) } else { v3(face_x(RELEASE)-0.10*ease(f,4116.0,4150.0),0.0,0.0) }
+}
+fn stand_at(f: f64) -> V3 {
+    // His pelvis, measured from the point of contact.
+    let r = glide([Dot { f: 3560.0, p: v3(-0.70,-0.60,-0.03) }, Dot { f: 3592.0, p: v3(-0.50,-0.60,-0.03) }, Dot { f: 3640.0, p: v3(-0.475,-0.60,-0.03) }, Dot { f: 3700.0, p: v3(-0.46,-0.595,-0.03) }, Dot { f: 3714.0, p: v3(-0.435,-0.590,-0.03), e: .Stop }, Dot { f: 3716.0, p: v3(-0.435,-0.590,-0.03), e: .Stop }, Dot { f: 3724.0, p: v3(-0.330,-0.600,-0.02) }, Dot { f: 3744.0, p: v3(-0.350,-0.620,-0.02) }, Dot { f: 3800.0, p: v3(-0.380,-0.600,-0.04) }, Dot { f: 3850.0, p: v3(-0.430,-0.570,-0.05) }, Dot { f: 3898.0, p: v3(-0.440,-0.560,-0.04) },
+        Dot { f: 3926.0, p: v3(-0.390,-0.540,0.115) }, Dot { f: 4030.0, p: v3(-0.390,-0.540,0.120) }, Dot { f: 4050.0, p: v3(-0.410,-0.540,0.06) }, Dot { f: 4092.0, p: v3(-0.265,-0.500,0.00), e: .Stop }, Dot { f: 4101.0, p: v3(-0.262,-0.500,0.00), e: .Stop }, Dot { f: 4116.0, p: v3(-0.560,-0.520,0.00), e: .Hit }, Dot { f: 4134.0, p: v3(-0.60,-0.55,0.0) }, Dot { f: 4200.0, p: v3(-1.30,-0.62,0.0) }],f)
+    let from = glide([Dot { f: 3505.0, p: v3(-9.5,4.6,-34.0) }, Dot { f: 3535.0, p: v3(-5.2,2.5,-15.5) }, Dot { f: 3556.0, p: v3(-1.25,0.0,-2.4) }, Dot { f: 3572.0, p: v3(-0.68,-0.60,0.05), e: .Stop }, Dot { f: 3580.0, p: v3(-0.69,-0.60,-0.03), e: .Stop }],f)
+    if f < 3580.0 { from } else { plus(v3(touch_orbit(f).x,0.0,0.0),r) }
+}
+fn aadi_orbit(f: f64) -> Player {
+    let cruise = Pose { lean: -12.0, nod: -50.0, la: 168.0, lb: 172.0, lo: 8.0, ra: -6.0, rb: 30.0, ro: 20.0, lc: 0.4, rc: 0.6, lt: -4.0, lk: -16.0, rt: 12.0, rk: -40.0, lf: -50.0, rf: -44.0 }
+    let brace = Pose { lean: -7.0, twist: 2.0, side: -4.0, nod: 8.0, turn: 0.0, tilt: -3.0, lu: 0.5, ru: 0.6, la: 24.0, lb: 74.0, lo: 22.0, lc: 0.75, lh: 0.8, hp: -4.0, lt: 20.0, lk: -20.0, rt: -10.0, rk: -46.0, lf: -20.0, rf: -30.0 }
+    let held = Pose { lean: 10.0, nod: 2.0, lu: 0.7, ru: 0.8, hp: 8.0, lt: 74.0, lk: -40.0, rt: -14.0, rk: -40.0, lf: -20.0, rf: -40.0, rc: 0.04, lc: 0.04, rd: 0.7, ld: 0.7, rh: 0.1, lh: 0.1, la: 30.0, lb: 80.0 }
+    let k = play([
+        Key { f: 3510.0, p: cruise, yaw: 14.0, tum: 84.0 }, Key { f: 3540.0, p: cruise, yaw: 18.0, tum: 80.0 },
+        Key { f: 3553.0, p: Pose { lean: 10.0, nod: -10.0, la: 60.0, lb: 80.0, lo: 50.0, ra: 50.0, rb: 80.0, ro: 50.0, lt: 60.0, lk: -10.0, rt: 30.0, rk: -40.0, lf: -20.0, rf: -30.0, lc: 0.1, rc: 0.1 }, yaw: 40.0, tum: 20.0 },
+        Key { f: 3566.0, p: Pose { lean: -6.0, nod: 2.0, la: 40.0, lb: 90.0, lo: 46.0, ra: 40.0, rb: 90.0, ro: 40.0, lt: 46.0, lk: -20.0, rt: 10.0, rk: -50.0, lf: -20.0, rf: -30.0, lc: 0.2, rc: 0.2 }, yaw: 88.0, tum: -8.0 },
+        Key { f: 3582.0, p: Pose { lean: 2.0, nod: 2.0, la: 10.0, lb: 50.0, lo: 20.0, ra: 10.0, rb: 60.0, lt: 20.0, lk: -24.0, rt: -4.0, rk: -44.0, lf: -24.0, rf: -34.0, lc: 0.4, rc: 0.3 }, yaw: 90.0 },
+        Key { f: 3592.0, p: Pose { lean: -3.0, nod: -2.0, lu: 0.5, ru: 0.5, ..brace }, yaw: 90.0 }, Key { f: 3640.0, p: Pose { lean: 2.0, nod: 4.0, ..brace }, yaw: 90.0 }, Key { f: 3700.0, p: Pose { lean: 0.0, nod: 6.0, ..brace }, yaw: 90.0 },
+        Key { f: 3714.0, p: brace, yaw: 90.0, e: .Stop }, Key { f: 3716.0, p: brace, yaw: 90.0, e: .Stop },
+        Key { f: 3724.0, p: Pose { lean: 6.0, twist: -14.0, nod: 4.0, lt: 40.0, lk: 0.0, rt: 16.0, rk: -20.0, lo: 40.0, ..brace }, yaw: 90.0 },
+        Key { f: 3750.0, p: Pose { lean: 16.0, twist: -10.0, nod: 0.0, lt: 50.0, lk: 10.0, rt: 30.0, rk: -10.0, lo: 30.0, lb: 90.0, ..brace }, yaw: 90.0 },
+        Key { f: 3796.0, p: Pose { lean: 14.0, twist: 0.0, ..held }, yaw: 90.0 }, Key { f: 3850.0, p: held, yaw: 90.0 }, Key { f: 3898.0, p: Pose { lean: 8.0, nod: 0.0, ..held }, yaw: 90.0 },
+        Key { f: 3926.0, p: Pose { lean: 14.0, side: -24.0, twist: 0.0, nod: 2.0, tilt: -22.0, ..held }, yaw: 90.0 }, Key { f: 4030.0, p: Pose { lean: 14.0, side: -25.0, twist: 0.0, nod: 2.0, tilt: -22.0, ..held }, yaw: 90.0 },
+        Key { f: 4052.0, p: Pose { lean: 10.0, ..held }, yaw: 90.0 }, Key { f: 4092.0, p: Pose { lean: 14.0, hp: 12.0, nod: -6.0, lu: 1.0, ru: 1.0, lt: 84.0, lk: -54.0, rt: 20.0, rk: -84.0, ..held }, yaw: 90.0, e: .Stop }, Key { f: 4101.0, p: Pose { lean: 14.0, hp: 12.0, nod: -6.0, lu: 1.0, ru: 1.0, lt: 84.0, lk: -54.0, rt: 20.0, rk: -84.0, ..held }, yaw: 90.0, e: .Stop },
+        Key { f: 4116.0, p: Pose { lean: 30.0, hp: 8.0, nod: -8.0, lu: 0.2, ru: 0.2, lt: 10.0, lk: -14.0, rt: -30.0, rk: -40.0, ..held }, yaw: 90.0, tum: 8.0, e: .Hit },
+        Key { f: 4134.0, p: Pose { lean: 20.0, hp: 4.0, nod: -4.0, la: 84.0, lb: 88.0, ra: 86.0, rb: 90.0, lo: 8.0, ro: 8.0, lr: 180.0, rr: 180.0, lw: -60.0, rw: -60.0, lt: 20.0, lk: -30.0, rt: -20.0, rk: -50.0, ..held }, yaw: 90.0, tum: 4.0 },
+        Key { f: 4199.0, p: Pose { lean: 4.0, nod: 4.0, la: 30.0, lb: 50.0, ra: 34.0, rb: 60.0, lo: 30.0, ro: 30.0, lc: 0.3, rc: 0.3, lt: 20.0, lk: -30.0, rt: 0.0, rk: -40.0, lf: -30.0, rf: -40.0 }, yaw: 90.0 }
+    ],f)
+    let x = feel([Mood { f: 3510.0, x: Face { li: 0.2, ri: 0.2, lu: 1.0, ru: 1.0 } }, Mood { f: 3568.0, x: Face { li: 0.8, ri: 0.8, lu: 1.1, ru: 1.1, open: 0.1 } }, Mood { f: 3586.0, x: Face { li: 0.6, ri: 0.6, lu: 0.95, ru: 0.95, round: 0.5, open: 0.16 } }, Mood { f: 3602.0, x: Face { li: 0.2, ri: 0.2, lu: 1.0, ru: 1.0 } }, Mood { f: 3706.0, x: Face { li: -0.3, ri: -0.3, lu: 1.05, ru: 1.05 } }, Mood { f: 3722.0, x: Face { li: -0.5, ri: -0.5, lu: 1.1, ru: 1.1, wide: 0.9, open: 0.2 } }, Mood { f: 3796.0, x: Face { li: 0.4, ri: 0.4, lu: 1.1, ru: 1.1, wide: 0.9, open: 0.18 } }, Mood { f: 3860.0, x: Face { li: -0.4, ri: -0.4, lu: 0.95, ru: 0.95, wide: 0.4, open: 0.06 } }, Mood { f: 3899.0, x: Face { li: -0.8, ri: -0.8, lu: 0.88, ru: 0.88, low: 0.2 } },
+        Mood { f: 4040.0, x: Face { li: -0.9, ri: -0.9, lu: 0.85, ru: 0.85, low: 0.3, wide: 0.3 } }, Mood { f: 4100.0, x: Face { li: -0.9, ri: -0.9, lu: 0.85, ru: 0.85, low: 0.4, wide: 0.7 } }, Mood { f: 4116.0, x: Face { li: -1.0, ri: -1.0, lu: 0.9, ru: 0.9, open: 0.8, wide: 0.4 } }, Mood { f: 4150.0, x: Face { li: 0.4, ri: 0.4, lu: 1.1, ru: 1.1, open: 0.2 } }, Mood { f: 4199.0, x: Face { li: 0.5, ri: 0.5, lu: 1.0, ru: 1.0 } }],f)
+    let a = with(k,0,x,f)
+    a.pos = stand_at(f)
+    let c = touch_orbit(f)
+    // The right palm: raised, open, waiting. Flat against the ram, never round it.
+    let w = ease(f,3584.0,3596.0)*(1.0-ease(f,4134.0,4152.0))
+    if w > 0.0 {
+        a.rh = Goal { w, p: c, f: norm3(v3(-0.16,1.0,0.06)), n: norm3(v3(0.995,0.02,-0.02)), pole: norm3(mix3(v3(-0.05,-1.0,0.42),v3(-0.1,-0.9,0.9),ease(f,4050.0,4090.0))) }
+        a.p.rc = lerp(a.p.rc,0.03+0.05*std.f64.sin(f*1.7)*(1.0-ease(f,3690.0,3712.0)),w)
+        a.p.rd = lerp(a.p.rd,0.95,w)
+        a.p.rh = lerp(a.p.rh,0.0,w)
+    }
+    let l = ease(f,3790.0,3804.0)*(1.0-ease(f,4134.0,4152.0))
+    if l > 0.0 {
+        a.lh = Goal { w: l, p: plus(c,v3(0.0,-0.01,-0.20)), f: norm3(v3(-0.16,1.0,-0.06)), n: norm3(v3(0.995,0.02,0.02)), pole: norm3(mix3(v3(-0.05,-1.0,-0.42),v3(-0.1,-0.9,-0.9),ease(f,4050.0,4090.0))) }
+        a.p.lc = lerp(a.p.lc,0.03,l)
+        a.p.ld = lerp(a.p.ld,0.9,l)
+        a.p.lh = lerp(a.p.lh,0.0,l)
+    }
+    // At the catch his feet stand on nothing, exactly where they stood at school.
+    let s = ease(f,3690.0,3712.0)*(1.0-ease(f,3716.0,3724.0))
+    a.lf = Foot { w: s, p: plus(c,v3(-0.36,-1.462,-0.13)), yaw: 82.0 }
+    a.rf = Foot { w: s, p: plus(c,v3(-0.76,-1.462,0.10)), yaw: 112.0 }
+    a.charge = if f < CATCH { 0.12 } else if f < 3930.0 { ease(f,3714.0,3760.0) } else if f < 4101.0 { 1.0-0.3*ease(f,3960.0,4030.0) } else { lerp(0.7,0.0,ease(f,4102.0,4122.0)) }
+    a.flow = if f < CATCH { 0.0 } else if f < 4050.0 { 0.45+0.55*span(f,3714.0,3718.0,3840.0,3900.0) } else if f < 4128.0 { -1.0*span(f,4094.0,4102.0,4118.0,4127.0) } else { 0.0 }
+    Player { act: a, looks: [Mark { f: 0.0, p: v3(0.0,0.0,20.0), hw: 0.0 }, Mark { f: 3552.0, p: v3(60.0,-1.0,-11.0), hw: 0.8 }, Mark { f: 3594.0, who: 100, hw: 0.3 }, Mark { f: 3626.0, p: v3(60.0,-1.0,-8.0), hw: 0.45 }, Mark { f: 3704.0, who: 100, hw: 0.25 }, Mark { f: 3858.0, p: plus(c,v3(20.0,0.2,1.0)), hw: 0.3 }, Mark { f: 3916.0, p: cut_at(f), hw: 0.85 }, Mark { f: 4036.0, p: plus(c,v3(10.0,0.2,-1.0)), hw: 0.5 }, Mark { f: 4140.0, p: v3(95.0,-1.0,-11.0), hw: 0.7 }] }
+}
+// The sweep of his eyes: along the shaft, through one tendon, then the other.
+// Four fifths of the way down a tendon, where they part.
+const SEVER: V3 = V3 { x: 39.0, y: 9.28, z: -1.25 }
+fn cut_at(f: f64) -> V3 {
+    glide([Dot { f: 3916.0, p: v3(SEVER.x,19.0,SEVER.z) }, Dot { f: 3946.0, p: v3(SEVER.x,16.5,SEVER.z) }, Dot { f: 3972.0, p: SEVER }, Dot { f: 3990.0, p: v3(SEVER.x,1.0,SEVER.z) }, Dot { f: 4014.0, p: v3(SEVER.x,-1.6-SEVER.y,SEVER.z) }, Dot { f: 4030.0, p: v3(SEVER.x,-17.0,SEVER.z) }],f)
+}

@@ -1,0 +1,191 @@
+namespace zero
+
+// What must hold for the story to read: the timing, the contacts, the feet, the
+// reach, the cloth, the beams and the two locked cameras.
+fn near(a: f64, b: f64, by: f64) -> bool { std.f64.abs(a-b) <= by }
+fn all_at(f: f64) -> Vec<Skel> { people(stage(f),f) }
+
+test "the cut list fills 4800 frames without a gap" {
+    let at: i64 = 0
+    let id: i64 = 1
+    for s in shots() {
+        assert s.a == at && s.id == id && s.b > s.a
+        at = s.b
+        id = id+1
+    }
+    assert at == 4800 && id == 33
+    // The moments named in the timeline.
+    assert TOUCH == 1104.0 && PART == 1236.0 && CATCH == 3714.0 && STALL == 3850.0
+    assert CUT_ONE == 3972.0 && CUT_TWO == 4014.0 && RELEASE == 4116.0 && CAVE == 4160.0
+    assert lines().len() == 29
+    for l in lines() { assert l.b > l.a && l.b <= 160.0 }
+}
+test "fist and palm share one point from 1104 until they part" {
+    let before = all_at(1103.0)
+    let gap = size_of(minus(knuckles_of(before[2],1),palm_of(before[0],1)))
+    assert gap > 0.08 && gap < 0.30
+    for n in 1104..1233 {
+        let who = all_at(n.to_f64())
+        assert size_of(minus(knuckles_of(who[2],1),palm_of(who[0],1))) < 0.006
+    }
+    let after = all_at(1238.0)
+    assert size_of(minus(knuckles_of(after[2],1),palm_of(after[0],1))) > 0.25
+    // Veer's back meets the awning at 1262, above the canvas and falling.
+    assert veer_root(1262.0).y > 1.8 && veer_root(1261.0).y > veer_root(1262.0).y
+}
+test "the second palm never slips on the ram" {
+    let start = bone(all_at(3714.0)[0],11,v3(0.0,-0.052,0.017))
+    assert near(start.x,0.0,0.01)
+    for n in 3716..4115 {
+        let f = n.to_f64()
+        let p = palm_of(all_at(f)[0],1)
+        assert near(p.x,face_x(f),0.008) && std.f64.abs(p.y) < 0.02 && std.f64.abs(p.z) < 0.02
+    }
+    // Still losing ground at 3760, both palms on by 3804, stopped at 3850.
+    assert face_x(3759.0)-face_x(3760.0) > 0.2
+    let both = all_at(3806.0)[0]
+    assert near(palm_of(both,0).x,face_x(3806.0),0.01)
+    assert near(face_x(3850.0),face_x(4049.0),0.0001)
+    // Daylight between him and the ram six frames after he lets go.
+    let free = all_at(4122.0)[0]
+    assert face_x(4122.0)-palm_of(free,1).x > 1.0
+    assert near(ram_at(4160.0)-RAM,HEART,1.5)
+}
+// Where a point lands in the picture: across, then down.
+fn on_screen(c: Cam, t: V3) -> (f64,f64) {
+    let f = norm3(minus(c.aim,c.eye))
+    let r = norm3(cross3(f,v3(0.0,1.0,0.0)))
+    let d = minus(t,c.eye)
+    (0.5+0.5*dot3(d,r)/dot3(d,f)/(18.0/c.mm),0.5-0.5*dot3(d,cross3(r,f))/dot3(d,f)/(10.125/c.mm))
+}
+test "both catches are the same picture" {
+    let a = camera(1104,all_at(1104.0))
+    let b = camera(3714,all_at(3714.0))
+    let p = palm_of(all_at(1104.0)[0],1)
+    let q = palm_of(all_at(3714.0)[0],1)
+    assert size_of(minus(minus(a.eye,p),minus(b.eye,q))) < 0.02
+    assert near(a.mm,b.mm,0.001)
+    let u = on_screen(a,p)
+    let v = on_screen(b,q)
+    assert near(u.0,0.58,0.01) && near(u.1,0.43,0.01) && near(v.0,0.58,0.01) && near(v.1,0.43,0.01)
+    // His body holds the same shape both times.
+    let m = all_at(1104.0)[0]
+    let n = all_at(3714.0)[0]
+    for i in [0u64,1,7,9,13,15,16,17] { assert size_of(minus(minus(m.b[i].p,p),minus(n.b[i].p,q))) < 0.09 }
+    // Neither camera moves while the blow lands.
+    for k in 1020i64..1140 { assert size_of(minus(camera(k,[]).eye,a.eye)) < 0.0001 }
+}
+test "planted feet stay where they were put" {
+    for r in [(840i64,1290i64),(300,480),(2460,2536),(2610,2656)] {
+        let last = Vec.filled<V3>(12,v3(0.0,0.0,0.0))
+        let held = Vec.filled<bool>(12,false)
+        for n in r.0..r.1 {
+            let who = all_at(n.to_f64())
+            for i in 0..lower_count(who.len()) {
+                let feet = [who[i].act.lf,who[i].act.rf]
+                for j in 0..2u64 {
+                    // A landing heel rolls down to the sole first.
+                    let down = feet[j].w > 0.999 && feet[j].air < 0.0001 && feet[j].lift > -0.2
+                    let ball = who[i].b[18+j].p
+                    let k = i*2+j
+                    // The one slide in the story is the skid under the first blow.
+                    let skid = i == 0 && n >= 1105 && n <= 1113
+                    if down && held[k] && !skid { assert size_of(minus(ball,last[k])) < 0.012 }
+                    last[k] = ball
+                    held[k] = down
+                }
+            }
+        }
+    }
+}
+fn lower_count(n: u64) -> u64 { if n > 5 { 5 } else { n } }
+test "nobody reaches further than their arm" {
+    for n in 120..4764 {
+        if n%2 == 0 { for s in all_at(n.to_f64()) { assert s.miss < 0.036 } }
+    }
+}
+test "elbows and knees only bend the way they should" {
+    for n in 120..4764 {
+        if n%3 == 0 {
+            for s in all_at(n.to_f64()) {
+                let g = build_of(s.kind)
+                for j in 0..2u64 {
+                    assert near(size_of(minus(s.b[8+j].p,s.b[6+j].p)),g.upper,0.003) && near(size_of(minus(s.b[10+j].p,s.b[8+j].p)),g.fore,0.003)
+                    assert near(size_of(minus(s.b[14+j].p,s.b[12+j].p)),g.thigh,0.003) && near(size_of(minus(s.b[16+j].p,s.b[14+j].p)),g.shin,0.003)
+                    // A knee never folds forward past straight.
+                    let hip = s.b[12+j].p
+                    let knee = s.b[14+j].p
+                    let foot = s.b[16+j].p
+                    let mid = mix3(hip,foot,g.thigh/(g.thigh+g.shin))
+                    assert dot3(minus(knee,mid),s.b[0].r.z) > -0.16
+                }
+            }
+        }
+    }
+}
+fn cape_fits(a: i64, b: i64) {
+    let take = rehearse(a,b)
+    let hung = 0.0
+    let roof = 0.0
+    let leap = 0.0
+    for s in a..b {
+        let sheet = take.cloth[(s-a).to_u64()]
+        if sheet.len() > 0 {
+            let fold = air_at(s).fold
+            for r in 1..13u64 { for c in 0..11u64 {
+                let l = size_of(minus(sheet[r*11+c],sheet[(r-1)*11+c]))
+                let k = l/(drop_of(c.to_i64())*fold)
+                if s >= 588 && s < 840 { roof = higher(roof,k) } else { hung = higher(hung,k) }
+            } }
+            // No jump of the hem between two frames of one scene, beyond his own speed.
+            if s > a && !fresh(s) {
+                let was = take.cloth[(s-a-1).to_u64()]
+                if was.len() > 0 {
+                    let go = size_of(minus(take.who[(s-a).to_u64()][0].b[1].p,take.who[(s-a-1).to_u64()][0].b[1].p))
+                    leap = higher(leap,size_of(minus(sheet[126],was[126]))-2.2*go)
+                }
+            }
+        }
+    }
+    assert hung <= 1.13
+    assert roof <= 1.37
+    assert leap <= 0.75
+}
+test "the cape keeps its length in the city" { cape_fits(300,1530) }
+test "the cape keeps its length on the roof" { cape_fits(1530,2760) }
+test "the cape keeps its length in the sky" { cape_fits(2760,3510) }
+test "the cape keeps its length at the catch and after" { cape_fits(3510,4764) }
+// The cape hangs within an eighth of its length. As a roof for two, his
+// hands pull it out a little wider.
+test "his beams have a clear line and come from his eyes" {
+    for n in 3944..4027 {
+        let f = n.to_f64()
+        let s = all_at(f)[0]
+        let to = cut_at(f)
+        for k in [1.0f64,-1.0] {
+            let eye = bone(s,3,v3(0.0335*k,0.114,0.094))
+            for i in 1..60 {
+                let p = mix3(eye,to,i.to_f64()/60.0)
+                let r = std.f64.sqrt((p.y+0.8)*(p.y+0.8)+(p.z+11.29)*(p.z+11.29))
+                let deep = p.x-face_x(f)
+                if deep > 0.0 && deep < 2.6 { assert r > 11.5 }
+                if deep >= 2.6 && deep < RAM { assert r > 10.5 }
+            }
+            for j in 0..2u64 {
+                let h = palm_of(s,j)
+                let d = norm3(minus(to,eye))
+                let q = minus(h,eye)
+                assert size_of(minus(q,times(d,higher(0.0,dot3(q,d))))) > 0.07
+            }
+        }
+    }
+    // The sweep crosses each tendon exactly when it parts.
+    assert near(cut_at(CUT_ONE).y,SEVER.y,0.01) && near(cut_at(CUT_TWO).y,-1.6-SEVER.y,0.01)
+}
+test "a frame alone is the frame in sequence" {
+    for n in [1104i64,2660,3714,4410] {
+        let a = all_at(n.to_f64())
+        let b = rehearse(n,n+1)
+        for i in 0..a.len() { assert size_of(minus(a[i].b[11].p,b.who[0][i].b[11].p)) < 0.000001 }
+    }
+}

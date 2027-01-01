@@ -1,0 +1,234 @@
+CLAUDE CODE  /  BUILD THIS FILM IN BLOOD
+ZERO   •   an original 2.5D superhero short
+160 seconds   /   16:9   /   30 fps   /   4,800 frames   /   English
+
+You are directing, animating and implementing this film in my local Blood workspace. Build the actual editable project and render it. Read this whole brief before coding. Work in a new ZERO directory. Preserve my other projects. Start with the difficult acting and contact test described below, inspect it, repair what fails, then continue through the whole film without waiting for approval between shots. A plan alone is incomplete.
+
+If I supplied ZERO_timeline.json and ZERO_English.srt, use them as timing aids. This prompt alone contains the entire film. Do not render the directions as captions. Dialogue below is the entire spoken script. VO is Aadi speaking privately to us, almost embarrassed at how it happened. Leave the quiet stretches quiet.
+
+THE FILM
+
+A boy who has spent years bracing for the next punch discovers where all that force can go. The first time he catches a fist he nearly hurts someone. When the sky comes down he has to do it again, deliberately, with a whole planet behind him.
+
+The world is a terraced Indian port called Veyra. Its skyline is built for people who fly. There are balconies with landing stripes, a school crossing in midair, and one absurdly long outdoor staircase. Every newborn gets one gift. The birth scanner measures what a child emits. Aadi's reading was zero because his gift begins by taking something IN.
+
+One rule for the action. Aadi can take in motion, hold it and give it a new direction. The punch shows strength and impact resistance. He turns a fall into flight, spends an impulse on speed, and vents stored energy through his eyes as twin cutting beams. He can keep himself aloft by redirecting his own fall. His capacity is extraordinary. His hands still shake when he has to aim. Show incoming force as fine amber lines running from the point of contact toward his collarbone. Outgoing force reverses the flow. His stitched cuff darkens as the charge drains. Never pause the movie for a diagram.
+
+The emotional question is whether he can keep a ridiculous promise to his little sister. The audience should remember the promise even while a monster is eating the sky.
+
+CAST AND DESIGN
+
+AADI, 17. Lean young courier, deep brown skin, broad expressive eyebrows, blunt wedge of black curls, nick in left brow. Ink-blue work suit, ivory trainers, fingerless gloves, three short ivory stitches on his right cuff. A saffron courier rain cape clipped at both shoulders has an asymmetrical split hem and one square repair. Folded short at first. The same garment becomes his superhero silhouette. No emblem, armour, mask or costume change. Walks with his shoulders forward, watching the ground. By the end he looks up before moving. His difficult acting is in the eyes, fingers and breath.
+
+TARA, 9. His sister. Mint jacket, red rubber boots, blunt bob, two copper clips. Entirely sincere. She can call up a palm-sized rain cloud. Once summoned, it follows her until it runs out. She has been trying for years to get above it. Give her an expressive deadpan stare.
+
+VEER, 18. Schoolyard show-off in a loose brick-red sports jacket. His gift compresses air around his right fist. One clear pressure ring, never flame. His swagger vanishes as soon as his feet leave the floor. Play him as someone who has done this before and has never had to think about the landing.
+
+THE DREDGER. A predatory organism that drains planets. From the ground it resembles a black eclipse with three jointed, inward-folding jaws. At its centre is an ivory feeding ram, like a colossal blunt tusk sliding inside a sleeve. Two luminous red tendons tether it to the throat. Its closed shell reflects energy. When the ram extends the jaws separate, exposing the tendons and a pulsing red heart directly behind the ram. Lock this geography. We must understand how it dies before it dies.
+
+LOOK AND CAMERA
+
+Draw a coastal city in large ink shapes, painted shadows and selective warm edges. Use three readable tones on a face, a shaped nose shadow, a lower eyelid and one eye highlight. Spend detail on the eyes, the grip, shoe soles and cape folds. Group hair into five or six masses and distant trees into silhouettes. Brass handrails, blue concrete, ferry ropes, water tanks and cream awnings make this place specific. Keep the strongest contrast on the action.
+
+Early light comes from high screen right, warm apricot sun against cool cyan shadows. During the eclipse let a moving shadow cross the set and drain the warm bounce out of faces. The monster lights the upper surfaces carmine. In orbit use a narrow blue planetary rim from below and saffron light from Aadi. Return to soft gold above the clouds. Preserve brown skin in shade and keep black contours visible under bloom.
+
+Use separate depth for foreground occluders, playable ground, actors, architecture, harbour, distant sky and atmosphere. Animate an actual camera through these planes with consistent perspective and contact shadows. Lens numbers below are full-frame equivalents for composition. If your renderer is orthographic, approximate each lens through framing, perspective drawings and parallax. Keep Aadi screen left facing right and attacks travelling right to left in both catches. His return travels up and right. Motivate any axis change through a neutral frontal or overhead view. Prefer stable shots with movement inside them. Save camera shake for contact, with one short damped kick after the hit.
+
+SHOT SCRIPT
+All ranges are start-inclusive and end-exclusive. Times are absolute mm:ss. Dialogue cue times are also absolute. Frame numbers start at zero. Each shot is one camera setup unless a cut is specified.
+
+01 | 00:00-00:04 | THE SECOND TIME
+24 mm behind Aadi's left shoulder, high above a blue planetary curve. Open on the trembling tips of his right fingers. Rack focus past them. An ivory wall is hurtling at him. His cape snaps forward as he brakes. He spreads the hand. Cut a breath BEFORE impact to a newborn palm in exactly that shape. Start with a sub-bass pulse and the tiny click of a glove seam.
+00:00.35-00:03.55 | AADI VO | The first time I did this, I broke a window.
+
+02 | 00:04-00:10 | SIX TESTS
+65 mm overhead. In a maternity ward a newborn hand opens under a brass scanning hoop. A nurse resets it. Use two quick match cuts on the resetting needle as the row of readings fills to six small hollow circles. One big 0 remains. The nurse puts her own finger through. The hoop lights up and her fingernail sprouts a daisy. The baby grips her finger. Keep the comedy quiet.
+00:04.25-00:06.90 | AADI VO | Everybody's born with one power.
+00:07.10-00:09.55 | AADI VO | Six tests. Still zero.
+
+03 | 00:10-00:16 | THE LONG WAY
+32 mm lateral track, wide enough for both shoes. Match the brass hoop to a round railing. Teenage Aadi walks uphill left to right across a landing, takes two stairs and keeps climbing. A schoolkid sails through the aerial crossing overhead. A tea seller lights a stove with a thumb. Behind him a woman bends a ribbon of water up from the harbour to wash her balcony. Near camera a man sneezes one soap bubble shaped like his own head. Stagger the background powers as the camera passes. Only the bubble gets a reaction. Let the stairs continue absurdly far above Aadi. Time the bubble pop to his glance.
+00:10.30-00:12.45 | AADI VO | I got very good at stairs.
+00:12.90-00:15.70 | AADI VO | Veer waited at the top. Every day.
+
+04 | 00:16-00:22 | LOCAL WEATHER
+50 mm two-shot at the landing. On the very last flight Tara trots up to meet him under a tiny cloud, carefully holding a lunch tin over her head. She moves it to cover Aadi's head instead. The cloud follows HER and soaks her fringe. Aadi unclips the folded tail of his rain cape and puts it over them both. His wrist passes in front of her hair and behind the cape. Show her rain cloud just above the cloth.
+00:16.40-00:18.10 | AADI VO | My sister got weather.
+00:19.00-00:20.30 | AADI VO | Very local.
+
+05 | 00:22-00:28 | THE PROMISE
+75 mm from under the yellow cloth. Sun through fabric gives their eyes warm catchlights. Tara studies the tiny rain line outside. Aadi goes to make a joke, sees her face and offers a pinkie. They hook fingers on the last word. Hear rain on canvas.
+00:22.10-00:24.95 | TARA | When you learn to fly, take me above it.
+00:25.05-00:26.15 | AADI | Tara, I can't—
+00:26.30-00:27.60 | TARA | I said when.
+
+06 | 00:28-00:34 | THE ROUTINE
+40 mm locked side view of the public landing. Veer steps in from the right, two friends behind. Aadi puts Tara behind his left hip. Stage a canvas fruit awning beyond Veer and an old square window beyond that. One friend already has a phone out. Veer holds out a mock microphone. He pulls the same hand back into a fist. The laugh starts too early.
+00:28.40-00:30.45 | VEER | Zero! Show them your trick.
+00:30.75-00:31.55 | AADI | Which one?
+00:32.00-00:33.20 | VEER | Getting back up.
+
+07 | 00:34-00:38 | THE FIRST CATCH
+50 mm side three-quarter, medium full figure. No cut or camera drift through contact. Veer loads his back foot, drives his hips and sends a pressure-wrapped right straight toward Aadi's cheek. Aadi flinches with his eyes shut. His right hand flies up in an ugly reflex. At 00:36.80 his palm catches the knuckles. The pressure ring flattens against it. His heel grinds back half a shoe. His elbow gives, then stops. Veer's loose sleeve keeps going. Kill the laughter and all air sound. One dry leather clap. The three stitches light in sequence.
+
+08 | 00:38-00:41 | WAIT
+85 mm tight on the caught hand with both faces in depth. Veer tries to pull free once. Aadi slowly opens one eye. Rack to Veer looking down at his own shoes. The amber current has reached Aadi's shoulder. Aadi's fingers open, alarmed. The hand is still in contact.
+00:39.10-00:40.40 | AADI | I didn't mean to.
+
+09 | 00:41-00:46 | TOO MUCH
+28 mm wide on the established axis. Aadi jerks his arm away. Force comes back through the heel of his palm. Veer's shoes leave the ground, his torso leads, feet trail and then swing through. He lands back-first in the striped awning. It sags, springs and dumps him safely into empty baskets. A single orange carries on through the old window. Hold for the delayed tinkle. Aadi rushes to help before checking his own hand.
+00:44.35-00:45.70 | AADI | Veer! You okay?
+
+10 | 00:46-00:51 | PROOF
+55 mm low from the baskets. Veer takes Aadi's offered LEFT hand and stands under his own power. Both stare at the right one. Tara comes in from below frame and turns Aadi's palm over like she is looking for a switch. Her cloud drips on a glowing seam. A tiny puff of steam.
+00:46.50-00:48.15 | VEER | You caught my punch.
+00:48.65-00:50.45 | TARA | Do you do anything else?
+
+11 | 00:51-00:56 | FIRST FLIGHT
+28 mm profile on a low roof at the harbour later that afternoon. He hops off a waist-high parapet onto the safe roof. He braces, redirects the fall and stops a handspan above the tiles. His legs bicycle in panic. He overcorrects and rises upside down past a hanging sheet. Tara lifts the sheet to find his upside-down face. Use the sheet wipe to return to upright for the next test. Give his laugh room.
+00:54.25-00:55.65 | AADI | Apparently.
+
+12 | 00:56-01:01 | THE EYES
+70 mm three-quarter close. Back on his feet, he catches a heavy swinging sandbag with both hands. The three stitches flare. Twin gold pinpoints kindle in his pupils. He looks at an empty metal sign over the sea. Two pencil-thin beams cut off one corner. Aadi slaps BOTH hands over his eyes after the beams extinguish. The cut corner plinks into the water. Leave one stitch glowing for the next burst. No one stands in the beam path.
+00:56.30-00:58.50 | AADI VO | Whatever hit me, I could keep.
+00:59.05-01:00.70 | AADI VO | Or give back.
+
+13 | 01:01-01:06 | CONTROL
+35 mm side view down the roof. Tara drops her lunch tin. Aadi explodes across the roof, brakes on a long step and cushions the tin an inch above the tiles. His cape races past his shoulder. An egg in the open tin wobbles intact. Let them share a look. His right hand is steady for the first time.
+01:04.05-01:05.50 | TARA | Okay. My turn.
+
+14 | 01:06-01:11 | THE FIRST WRONG DROP
+90 mm macro on Tara's boot. A raindrop hits a puddle. The next drop hangs, reverses and rises. Tilt with it. Her little cloud stretches upward like cotton pulled by a thread, but keeps its base just above her head. Aadi reaches for Tara's hand. A knife edge of darkness crosses their faces. Strip out gulls, traffic and wind, in that order.
+
+15 | 01:11-01:17 | A MOUTH BIGGER THAN WEATHER
+18 mm from roof level, behind the siblings. Tilt past the city into a black disc occupying half the sky. Three jaws open one at a time. A pale feeding ram draws back. Far out at sea a whole spiral of water lifts into the throat. A small moon beyond the jaws has a matching circular bite missing. Hold long enough to read that shape. A low groan makes the water tank vibrate.
+01:14.00-01:16.60 | TARA | Aadi... where's the rest of the moon?
+
+16 | 01:17-01:22 | EVERYBODY TRIES
+35 mm across the harbour. A squad of fliers drives a column of fire and a twisting lance of water into the black shell. Both glance off. The wake sends the squad tumbling back. In the foreground Veer uses his pressure fist to divert falling masonry away from people on the stairs. Aadi watches the attack fail. Keep the monster fixed relative to the skyline.
+
+17 | 01:22-01:27 | WHEN
+55 mm at Tara's eye level. She stands on tiptoe and fastens the loose cape clasp at his collar. He closes his fingers around her small hand, then lets go. She goes under the concrete stair canopy with Veer. Aadi takes two deliberate steps into the open. First clean view of his whole silhouette with the cape loose.
+01:22.40-01:24.00 | AADI | I still owe you a ride.
+01:24.20-01:25.90 | TARA | Then come back.
+
+18 | 01:27-01:32 | LIFTOFF
+24 mm low beside his heel. His eyes find the throat first. Compress the whole body over planted feet. Pebbles and rain start rising before he does. He drives up through the hips, knees and toes, then accelerates out at upper right. The camera lags for a fraction, whips up and finds him again. Mist peels from the edge of the roof AFTER launch. The saffron hem is last out of frame.
+
+19 | 01:32-01:37 | HOW FAST
+28 mm chase from rear three-quarter. Bank between two rising water columns. Aadi leads the turn with eyes, then rib cage, pelvis and feet. He skims a falling ferry mast, rolls one shoulder under it and punches through a cloud deck. The camera briefly loses him in vapour. Above it, the city is a coin far below. Wind drops to an interior heartbeat.
+
+20 | 01:37-01:42 | BAD ANGLE
+50 mm side pursuit. The Dredger fills screen right. Aadi opens fire while flying. His twin eye lasers rake the shell and skip away into empty space. He kills the beams and twists clear of the reflection. Leave the shell unmarked. Through a seam he sees two soft red cables flex for an instant. Make the failed attack obvious.
+
+21 | 01:42-01:47 | THE HIT HE MISSES
+32 mm wide with the blue horizon low in frame. A black jaw sweeps across from his blind side. He turns too late. It clips his ribs and slings him down-left. His body folds around contact, head follows, knees whip through, then a single uncontrolled tumble. Amber flickers weakly at his ribs. No instant recovery. Give him a sharp involuntary exhale.
+
+22 | 01:47-01:52 | THE OPENING
+75 mm tight, looking past his face. He spreads one arm and a knee to arrest the spin. Reflected in his eye, the jaws open to fire. Rack to the exposed red tendons, then the heart directly behind the loaded ram. The protective plates slide shut as the ram retracts a fraction. Aadi understands he has to hold it OPEN. Let him be scared.
+
+23 | 01:52-01:57 | THE TARGET
+24 mm neutral overhead looking down the length of the ram. The circular target below is the harbour, the staircase a tiny bright zigzag. Cut on the target shape to a tight view of Tara under the stairs, clutching the lunch tin. Its lid buckles toward the sky. Her shadow disappears. Return to Aadi's point of view on the next cut.
+01:54.00-01:56.40 | AADI VO | I could still get clear.
+
+24 | 01:57-02:01 | THE CHOICE
+40 mm profile. Aadi accelerates ACROSS the firing line, brakes hard and turns to face the Dredger on the right. He takes one careful breath. Insert the opening composition for the final second, fingers spread. This time we see what is behind him. The whole blue planet. Align the final approach with the teaser. The opening uses a longer edit of this same action.
+01:58.05-02:00.50 | AADI VO | She couldn't.
+
+25 | 02:01-02:06 | THE SECOND CATCH
+50 mm same profile, same hand position, same screen direction as shot 07. The ram fires. Contact at 02:03.80. Hold the silhouette for two frames. Repeat the dry leather clap from the schoolyard, then cut to near silence. Aadi is practically a speck against the ivory face. His wrist folds a few degrees, elbow bends, shoulder loads and the whole body is driven back. Keep his palm welded to the moving surface. Amber lines race from his hand across the ram in concentric fractures. His eyes stay OPEN.
+
+26 | 02:06-02:10 | HOLD IT
+85 mm from the side of his trembling forearm. The backward slide slows to zero. He draws up one knee, angles his trailing leg for balance and sets his left palm beside the right. The three stitches on his right cuff scorch away, exposing a brilliant line of gold beneath. A wide insert shows the entire spear stalled and both red tendons stretched tight. The jaws cannot close. His fear gives way to concentration.
+
+27 | 02:10-02:15 | CUT IT LOOSE
+65 mm over his shoulder, just outside the edge of the blunt ram. Both palms stay on its near rim. He leans his head beyond the edge so he has a clear sightline along the shaft. His eyes charge. Twin beams sweep through the first red tendon and then the second. Each recoils toward the throat like a cut cable. Let the audience see the empty gaps. Preserve enough gold in his arms for one return.
+
+28 | 02:15-02:20 | GIVE IT BACK
+28 mm locked side wide. Echo the first throw. Aadi lets the ram crowd him a final half metre, draws his elbows in, then extends through spine, shoulders and palms. At 02:17.20 the gold wave leaves both hands. The severed ram shoots back UP its own channel. Hold a clean silhouette and a gap between palms and departing ram before cutting. The ram pierces the exposed heart. A small point of white light inside, then the whole creature folds inward around it. No fragments rain on the city.
+
+29 | 02:20-02:25 | WEIGHT
+20 mm extreme wide. A single ring in the high clouds expands out from the collapse. The harbour column loses suction and drops as a vast offshore rain shower. Cut at 02:22 to a street-level 40 mm view. Sunlight moves back across rooftops. The other fliers hover low, looking up at the lone gold speck above them. In the foreground Veer lowers his friend's phone so they can see with their own eyes. A ragged cheer rises from street level. Keep it distant.
+02:22.40-02:24.20 | VEER | That's Aadi.
+
+30 | 02:25-02:30 | FIRST PASSENGER
+40 mm return to the same landing. Small time cut. Aadi touches down unevenly, bends deep and steadies himself on the railing. Tara hurtles in. He drops to one knee and catches her as gently as the lunch tin. A breath against his shoulder. He turns so she can climb on his back, and supports her under both knees. The torn cuff no longer glows.
+02:27.55-02:29.35 | AADI | Going up?
+
+31 | 02:30-02:36 | ABOVE IT
+35 mm side track. They finally outrun the tiny cloud. Tara's arms are around his shoulders. His hands support her legs, cape streaming BEHIND both children. They rise gently out of grey into a sea of peach clouds. Aadi checks that she is comfortable. She spreads one hand in clear air. For two whole seconds there is no rain. Her tiny cloud squeezes through the cloud deck below them and hurries to catch up.
+
+32 | 02:36-02:40 | VERY LOCAL
+70 mm frontal two-shot. One drop hits Tara's nose. She looks straight up, offended. Aadi tries and fails to keep a straight face. She laughs first. Cut to ink blue at 02:38.80 with the hand-lettered word ZERO in warm ivory. The last raindrop dots the centre of the O. Let their laughter carry across the cut.
+02:36.65-02:38.10 | TARA | Oh, come ON.
+
+ANIMATION DIRECTION AND BUILD REQUIREMENTS
+
+Start with the proof sequence. Render 00:28–00:46 at 960×540, 30 fps, with clean silhouettes and minimal effects. Inspect the feet, approach, grip, release and landing at full speed and half speed. Also render the walk in shot 03, the launch and bank in 18–19, and the second catch in 25. Use the same art proportions, joints and contacts that the final film will use. If the acting fails without bloom, fix the poses and timing first. Continue into the full production after these checks.
+
+1. Build the people before adding texture.
+
+Use a joint hierarchy in world space. Pelvis drives rib cage and neck, rib cage carries movable collarbones and shoulders. Each arm has upper arm, forearm, wrist, palm and overlapping fingers. Each leg has thigh, shin, heel, ball and toe. Draw shaped, overlapping flesh and clothing at the joints. Choose a stable anatomical bend plane per limb. Use two-bone IK for grounded feet, planted hands and the catches. Move the root, clavicle or contact path when a target is unreachable. Never stretch forearms or pop elbows through the torso to close a gap. Give the shoulders room to move forward when reaching.
+
+Author matching side, three-quarter, rear and flying views for Aadi. Switch drawings at a motivated turn, occlusion or fast passing pose. For the punch, create dedicated open palm, knuckle contact, wrapped grip and release drawings. Layer the far fingers behind the fist, then the knuckles, then the visible near fingers and thumb. At the second catch flatten the hand against the surface, not around it. Keep the right cuff on the anatomical right. Don't mirror the repair patch or brow nick.
+
+For close views animate eye direction, eyelids, brows, jaw and mouth separately. Prepare closed lips, narrow consonant, open vowel, wide and round mouth shapes. Lead head turns with the eyes by 2–3 frames. Make Tara and Aadi look at one another, not through each other. For dialogue use actual syllable timing where voice is available. For VO keep Aadi's mouth closed. Animate idle hands for a reason. No continuous bobbing.
+
+Use clean illustrated parts or construct original cel-shaded shapes in Blood with hand-designed outlines, interior planes, varied edge weights and deliberate joint overlap. Background paintings can be layered. Do not animate a flattened character by moving, bending or zooming the entire picture. Use fresh drawings for severe foreshortening. Limit simplified silhouettes to distant extras. Make the film legible with sound off.
+
+2. Motion recipes. These are authored poses at 30 fps. Interpolate with purposeful spacing and sample each output frame. World speed and balance take precedence over decorative movement.
+
+WALK / shot 03. Begin with a 30-frame stride, measured heel strike to heel strike of the same foot. Offset the other foot 15 frames. At local 0 the leading heel lands and the opposite heel is up. At 3 the sole settles and the pelvis accepts weight. At 7 the free foot passes under the hip. At 11 the supporting heel begins lifting. At 15 the other heel lands. Repeat with opposite limbs. Keep the planted contact fixed in the scene through camera travel. Roll to the ball before toe-off. The opposite arm swings forward. Pelvis and chest counter-rotate slightly. On stairs lift toes clear, put the whole front foot on the next tread and raise the pelvis over it before the rear foot leaves. Give Tara shorter, faster steps with a different rhythm.
+
+CATCH / shot 07. Global frames, inclusive key poses.
+1020    Veer's weight shifts back. Aadi is still looking at the phone.
+1064    Veer's rear heel starts to lift. He draws the fist close to his cheek.
+1085    Hips drive. Chest follows. Front foot plants. The pressure ring tightens.
+1094    Shoulder leads elbow. Aadi sees it late and squeezes his eyes shut.
+1099    Aadi's wrist rises inside the path. Keep space between fist and palm.
+1103    The last visible air gap. No premature flash or flinch recoil.
+1104    First contact. Shared world anchor for Veer's knuckles and Aadi's palm. In the side view target roughly 58% across, 43% down the image. Hold the impact silhouette for two frames while the sleeve moves.
+1106    The elbow yields and the shoulder retracts. Keep a small bend in both elbows.
+1112    Front sole has skidded half a shoe under force. Lock it again. Hips finish absorbing.
+1118    Fingers complete their close. Stop the ring. Aadi's shirt and Veer's sleeve settle a few frames later.
+1140    Change camera only. Preserve the actors and the shared contact in world space.
+1208    Finger tension releases. Palm and fist remain touching.
+1230    Wide camera. Aadi starts pulling his shoulder away. The stored force reverses.
+1236    Separate the hand and fist. Veer's torso accelerates right. Feet follow. No pulling his arm longer.
+1262    Back contacts the awning. Lower its centre under his weight.
+1272    Maximum sag. Let the canvas spring and roll him toward the baskets.
+1302    He lands. The airborne orange continues on its own arc. Give the glass sound its own beat.
+
+FLIGHT / shots 11, 18, 19, 21 and 31. Treat takeoff, fast travel, impact recovery and a passenger ride as distinct movements. At 2610 he sights the target. At 2634 he sinks over planted feet. At 2651 reach maximum compression. At 2656 his hips rise and arms drive. At 2660 both heels clear while toes still press down. At 2663 release the last toe. At 2675 his upper body has taken the lead and one knee is still bent. He rises quickly past the lens. Cut into the chase with matching speed and heading. During cruise keep a curved spine, one reaching shoulder, one trailing elbow and unequal leg extension. The line of the body gradually aligns with the velocity. On a bank move the gaze first, roll the rib cage, shift the pelvis, then sweep the outside leg. On a brake spread a forearm, bring a knee forward and allow cloth to overtake the body. In the passenger ride he is nearly upright, with one steady continuous rise, no violent acceleration. Support Tara's weight continuously with two real hand contacts. For the landing in 30 lead with one foot, arrive on the ball, roll to the sole, yield at knee and hip, plant the second foot wide and take his weight through the railing before kneeling.
+
+CAPE. Use two attached shoulder points, a centre fold and 7–10 linked sections down each edge. Pin the collar every frame. Animate the main arc with designed key poses, then propagate delayed motion to the hem. Constrain lengths, clear neck, hands, legs and Tara. At rest it hangs. When he launches the top follows first. When he banks the hem continues briefly on the old path. In thin air let inertia carry the folds with slow damping. Avoid constant wind ripples in vacuum. For the ride route the fabric outside Tara's legs and behind her before takeoff. Keep the square patch attached to the same cloth coordinates.
+
+SECOND CATCH / shots 25–28. Stage Aadi near the ram's visible outer lip so his eyes can see along the shaft later. Match the pose and composition of frame 1104 at frame 3714. Track one physical surface point on the ram as it travels. Keep the palm there as the body yields. Show a large apparent backward displacement in the wide view and no slipping in the tight. At 3760 he is still losing ground. At 3804 both palms are engaged. At 3850 the ram stops. Show the stalled mass before firing. Cut tendon one at 3972 and tendon two at 4014. The disconnected ends remain separate. From 4050 compress for the throw. Release both hands at 4116. At 4122 there must be clear daylight between him and the ram. At 4160 the heart caves in. The effect originates at the heart, away from his hands. No third beam or surprise ability.
+
+3. Camera, effects and sound.
+
+Set a consistent action plane for each location. Move the virtual camera independently of actors. Attach a contact shadow to each grounded shoe and a soft projected shadow to hovering bodies. Move the city shadow with the eclipse. Let foreground rails pass faster than the distant harbour. Hold the camera during a complicated contact. Avoid constant zooms, random shake, full-screen white flashes or effects covering joints. On high speed moves use short directional smears only outside contact frames. Let the viewer see who moved, who got hit and where they landed.
+
+Attach twin laser origins to projected eye sockets after the head turn. Bright warm core, narrow gold falloff, small cheek and brow bounce, hotter reflection on the surface actually struck. Start with pupil ignition, then extend to the hit surface, then decay the air glow. Use occlusion so the beam cannot pass through his hand, nose, the ram or a closed plate. The failed beam skips off the plate. The successful beam severs exposed moving targets. Keep the throat and the silhouette visible against the gold. Give the tendons their own recoil and fading light.
+
+Use the script times as edit cues. Aadi sounds like a teenager telling his sister a secret. Tara speaks directly, with no baby voice. Veer's last line is quiet recognition, said to his friend. Natural English with an Indian cadence. Use available authorised local voices if suitable, or deliver clean dialogue cues and a subtitle track. Do not imitate a named performer. No narrator reading stage directions. Leave the master free of burnt-in subtitles. Render an optional captioned viewing copy if practical.
+
+Sound matters. Contrast canvas rain, shoe scuff, leather clap, strained fabric, orange through glass, tin latch and distant city cheers. Repeat the identical leather transient at both catches, with the second followed by a very low boom. Above the clouds remove most external air noise. In orbit emphasise conducted impacts, his breath and heartbeat. Duck effects under speech. Preserve the near-silence before the second catch. Finish on a single rain tick and real laughter if available. Use original or cleared local sound. If voice assets are missing, keep moving with sound design, a timed SRT and a cue list. Do not download protected music.
+
+4. Blood implementation and delivery.
+
+Inspect the available compiler, local examples, FFmpeg and project files. Verify actual Blood syntax and available APIs locally. Use the Blood programming language for rendering and animation. If Afterfall V2 is present, its working patterns are useful. Its main.blood writes RGB frames, cut.blood dispatches shots, joints.blood solves a two-link bend, hero.blood controls flight, and cels.blood samples atlas art. Reuse tested infrastructure where appropriate. Create new art, anatomy, acting and environments for this story. The old armoured knight's pivots and atlas boxes do not fit this cast. If that project is absent, build from the local Blood examples. Never claim a build or preview you could not run.
+
+Use one rate and one integer frame index. Frame n is at n / 30.0 seconds, n = 0 through 4799. Dispatch by integer frame, including exact cuts. If porting Afterfall V2, its a.f = outputFrame * 0.5 assumed 60 fps. For this film a.f is the 30 fps frame number and a.t is seconds. Replace the old 30-second fade, 60-frame chunks, 29-second limit, two-digit glob, byte count and encoder duration. Zero-pad chunk IDs to four digits and concatenate only the ordered manifest for this render. Calculate expected sizes from actual dimensions and pixel format. Keep output and internal sampling resolution separate. Use bounded workers and compressed or streamed intermediates, with resumable shot rendering. Do a disk and memory check before final output.
+
+Suggested layout under ZERO
+  main.blood, cut.blood, rig.blood, hands.blood, faces.blood, cloth.blood
+  harbour.blood, orbit.blood, dredger.blood, light.blood, effects.blood, checks.blood
+  art/  audio/  previews/  output/  README.md
+Adapt file organisation to the installed toolchain. Provide commands for one frame, a frame range, one named shot, a half-speed inspection clip and the full render. For dynamics use deterministic baked curves or reproducible preroll. A standalone frame must match the same frame in a sequence. No cloth resets at shot boundaries. Preserve actor state across cuts.
+
+Render and inspect contacts at full and half speed, with an optional skeleton and anchor overlay. Compare the two catches next to each other. Sample frames 1103, 1104, 1112, 1236, 2660, 2663, 3713, 3714, 3804, 3972, 4014, 4116 and 4122. Check for unreachable targets, joint flips, swapped hands, gaps, clipping, sliding feet, cape intersections, broken beam origins and unwanted full-frame blanks. Judge the acting visually as well as numerically. If a motion fails, correct the joint, contact constraint or timing curve responsible. Do not hide it with a cut.
+
+Deliver ZERO.mp4 at 1920×1080, 30 fps, H.264, yuv420p, with 48 kHz AAC where sound exists. Make a 1280×720 cut first if local rendering is slow. Verify the finished master with a media probe for duration, rate, frame count, resolution, audio and successful decoding. Provide editable source, art, any original audio, subtitles, the short proof reel and a concise README with exact working commands. State what actually rendered, any missing audio or assets, and any shots still needing human review. If the compiler is unavailable, still prepare all feasible project files, timing and assets and report the precise missing dependency. Do not substitute a slideshow.
+
+Final direction. His first catch should look like an accident. His last catch should look like a choice. The gentlest movement in the whole film is the strongest person in the world catching his little sister.

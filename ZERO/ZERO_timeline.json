@@ -1,0 +1,546 @@
+{
+  "title": "ZERO",
+  "fps": 30,
+  "width": 1920,
+  "height": 1080,
+  "frameCount": 4800,
+  "durationSeconds": 160,
+  "frameBase": 0,
+  "shots": [
+    {
+      "id": "01",
+      "title": "THE SECOND TIME",
+      "startFrame": 0,
+      "endFrameExclusive": 120,
+      "direction": "24 mm behind Aadi's left shoulder, high above a blue planetary curve. Open on the trembling tips of his right fingers. Rack focus past them. An ivory wall is hurtling at him. His cape snaps forward as he brakes. He spreads the hand. Cut a breath BEFORE impact to a newborn palm in exactly that shape. Start with a sub-bass pulse and the tiny click of a glove seam.",
+      "cues": [
+        {
+          "id": 1,
+          "startMs": 350,
+          "endMs": 3550,
+          "speaker": "AADI VO",
+          "text": "The first time I did this, I broke a window."
+        }
+      ]
+    },
+    {
+      "id": "02",
+      "title": "SIX TESTS",
+      "startFrame": 120,
+      "endFrameExclusive": 300,
+      "direction": "65 mm overhead. In a maternity ward a newborn hand opens under a brass scanning hoop. A nurse resets it. Use two quick match cuts on the resetting needle as the row of readings fills to six small hollow circles. One big 0 remains. The nurse puts her own finger through. The hoop lights up and her fingernail sprouts a daisy. The baby grips her finger. Keep the comedy quiet.",
+      "cues": [
+        {
+          "id": 2,
+          "startMs": 4250,
+          "endMs": 6900,
+          "speaker": "AADI VO",
+          "text": "Everybody's born with one power."
+        },
+        {
+          "id": 3,
+          "startMs": 7100,
+          "endMs": 9550,
+          "speaker": "AADI VO",
+          "text": "Six tests. Still zero."
+        }
+      ]
+    },
+    {
+      "id": "03",
+      "title": "THE LONG WAY",
+      "startFrame": 300,
+      "endFrameExclusive": 480,
+      "direction": "32 mm lateral track, wide enough for both shoes. Match the brass hoop to a round railing. Teenage Aadi walks uphill left to right across a landing, takes two stairs and keeps climbing. A schoolkid sails through the aerial crossing overhead. A tea seller lights a stove with a thumb. Behind him a woman bends a ribbon of water up from the harbour to wash her balcony. Near camera a man sneezes one soap bubble shaped like his own head. Stagger the background powers as the camera passes. Only the bubble gets a reaction. Let the stairs continue absurdly far above Aadi. Time the bubble pop to his glance.",
+      "cues": [
+        {
+          "id": 4,
+          "startMs": 10300,
+          "endMs": 12450,
+          "speaker": "AADI VO",
+          "text": "I got very good at stairs."
+        },
+        {
+          "id": 5,
+          "startMs": 12900,
+          "endMs": 15700,
+          "speaker": "AADI VO",
+          "text": "Veer waited at the top. Every day."
+        }
+      ]
+    },
+    {
+      "id": "04",
+      "title": "LOCAL WEATHER",
+      "startFrame": 480,
+      "endFrameExclusive": 660,
+      "direction": "50 mm two-shot at the landing. On the very last flight Tara trots up to meet him under a tiny cloud, carefully holding a lunch tin over her head. She moves it to cover Aadi's head instead. The cloud follows HER and soaks her fringe. Aadi unclips the folded tail of his rain cape and puts it over them both. His wrist passes in front of her hair and behind the cape. Show her rain cloud just above the cloth.",
+      "cues": [
+        {
+          "id": 6,
+          "startMs": 16400,
+          "endMs": 18100,
+          "speaker": "AADI VO",
+          "text": "My sister got weather."
+        },
+        {
+          "id": 7,
+          "startMs": 19000,
+          "endMs": 20300,
+          "speaker": "AADI VO",
+          "text": "Very local."
+        }
+      ]
+    },
+    {
+      "id": "05",
+      "title": "THE PROMISE",
+      "startFrame": 660,
+      "endFrameExclusive": 840,
+      "direction": "75 mm from under the yellow cloth. Sun through fabric gives their eyes warm catchlights. Tara studies the tiny rain line outside. Aadi goes to make a joke, sees her face and offers a pinkie. They hook fingers on the last word. Hear rain on canvas.",
+      "cues": [
+        {
+          "id": 8,
+          "startMs": 22100,
+          "endMs": 24950,
+          "speaker": "TARA",
+          "text": "When you learn to fly, take me above it."
+        },
+        {
+          "id": 9,
+          "startMs": 25050,
+          "endMs": 26150,
+          "speaker": "AADI",
+          "text": "Tara, I can't—"
+        },
+        {
+          "id": 10,
+          "startMs": 26300,
+          "endMs": 27600,
+          "speaker": "TARA",
+          "text": "I said when."
+        }
+      ]
+    },
+    {
+      "id": "06",
+      "title": "THE ROUTINE",
+      "startFrame": 840,
+      "endFrameExclusive": 1020,
+      "direction": "40 mm locked side view of the public landing. Veer steps in from the right, two friends behind. Aadi puts Tara behind his left hip. Stage a canvas fruit awning beyond Veer and an old square window beyond that. One friend already has a phone out. Veer holds out a mock microphone. He pulls the same hand back into a fist. The laugh starts too early.",
+      "cues": [
+        {
+          "id": 11,
+          "startMs": 28400,
+          "endMs": 30450,
+          "speaker": "VEER",
+          "text": "Zero! Show them your trick."
+        },
+        {
+          "id": 12,
+          "startMs": 30750,
+          "endMs": 31550,
+          "speaker": "AADI",
+          "text": "Which one?"
+        },
+        {
+          "id": 13,
+          "startMs": 32000,
+          "endMs": 33200,
+          "speaker": "VEER",
+          "text": "Getting back up."
+        }
+      ]
+    },
+    {
+      "id": "07",
+      "title": "THE FIRST CATCH",
+      "startFrame": 1020,
+      "endFrameExclusive": 1140,
+      "direction": "50 mm side three-quarter, medium full figure. No cut or camera drift through contact. Veer loads his back foot, drives his hips and sends a pressure-wrapped right straight toward Aadi's cheek. Aadi flinches with his eyes shut. His right hand flies up in an ugly reflex. At 00:36.80 his palm catches the knuckles. The pressure ring flattens against it. His heel grinds back half a shoe. His elbow gives, then stops. Veer's loose sleeve keeps going. Kill the laughter and all air sound. One dry leather clap. The three stitches light in sequence.",
+      "cues": []
+    },
+    {
+      "id": "08",
+      "title": "WAIT",
+      "startFrame": 1140,
+      "endFrameExclusive": 1230,
+      "direction": "85 mm tight on the caught hand with both faces in depth. Veer tries to pull free once. Aadi slowly opens one eye. Rack to Veer looking down at his own shoes. The amber current has reached Aadi's shoulder. Aadi's fingers open, alarmed. The hand is still in contact.",
+      "cues": [
+        {
+          "id": 14,
+          "startMs": 39100,
+          "endMs": 40400,
+          "speaker": "AADI",
+          "text": "I didn't mean to."
+        }
+      ]
+    },
+    {
+      "id": "09",
+      "title": "TOO MUCH",
+      "startFrame": 1230,
+      "endFrameExclusive": 1380,
+      "direction": "28 mm wide on the established axis. Aadi jerks his arm away. Force comes back through the heel of his palm. Veer's shoes leave the ground, his torso leads, feet trail and then swing through. He lands back-first in the striped awning. It sags, springs and dumps him safely into empty baskets. A single orange carries on through the old window. Hold for the delayed tinkle. Aadi rushes to help before checking his own hand.",
+      "cues": [
+        {
+          "id": 15,
+          "startMs": 44350,
+          "endMs": 45700,
+          "speaker": "AADI",
+          "text": "Veer! You okay?"
+        }
+      ]
+    },
+    {
+      "id": "10",
+      "title": "PROOF",
+      "startFrame": 1380,
+      "endFrameExclusive": 1530,
+      "direction": "55 mm low from the baskets. Veer takes Aadi's offered LEFT hand and stands under his own power. Both stare at the right one. Tara comes in from below frame and turns Aadi's palm over like she is looking for a switch. Her cloud drips on a glowing seam. A tiny puff of steam.",
+      "cues": [
+        {
+          "id": 16,
+          "startMs": 46500,
+          "endMs": 48150,
+          "speaker": "VEER",
+          "text": "You caught my punch."
+        },
+        {
+          "id": 17,
+          "startMs": 48650,
+          "endMs": 50450,
+          "speaker": "TARA",
+          "text": "Do you do anything else?"
+        }
+      ]
+    },
+    {
+      "id": "11",
+      "title": "FIRST FLIGHT",
+      "startFrame": 1530,
+      "endFrameExclusive": 1680,
+      "direction": "28 mm profile on a low roof at the harbour later that afternoon. He hops off a waist-high parapet onto the safe roof. He braces, redirects the fall and stops a handspan above the tiles. His legs bicycle in panic. He overcorrects and rises upside down past a hanging sheet. Tara lifts the sheet to find his upside-down face. Use the sheet wipe to return to upright for the next test. Give his laugh room.",
+      "cues": [
+        {
+          "id": 18,
+          "startMs": 54250,
+          "endMs": 55650,
+          "speaker": "AADI",
+          "text": "Apparently."
+        }
+      ]
+    },
+    {
+      "id": "12",
+      "title": "THE EYES",
+      "startFrame": 1680,
+      "endFrameExclusive": 1830,
+      "direction": "70 mm three-quarter close. Back on his feet, he catches a heavy swinging sandbag with both hands. The three stitches flare. Twin gold pinpoints kindle in his pupils. He looks at an empty metal sign over the sea. Two pencil-thin beams cut off one corner. Aadi slaps BOTH hands over his eyes after the beams extinguish. The cut corner plinks into the water. Leave one stitch glowing for the next burst. No one stands in the beam path.",
+      "cues": [
+        {
+          "id": 19,
+          "startMs": 56300,
+          "endMs": 58500,
+          "speaker": "AADI VO",
+          "text": "Whatever hit me, I could keep."
+        },
+        {
+          "id": 20,
+          "startMs": 59050,
+          "endMs": 60700,
+          "speaker": "AADI VO",
+          "text": "Or give back."
+        }
+      ]
+    },
+    {
+      "id": "13",
+      "title": "CONTROL",
+      "startFrame": 1830,
+      "endFrameExclusive": 1980,
+      "direction": "35 mm side view down the roof. Tara drops her lunch tin. Aadi explodes across the roof, brakes on a long step and cushions the tin an inch above the tiles. His cape races past his shoulder. An egg in the open tin wobbles intact. Let them share a look. His right hand is steady for the first time.",
+      "cues": [
+        {
+          "id": 21,
+          "startMs": 64050,
+          "endMs": 65500,
+          "speaker": "TARA",
+          "text": "Okay. My turn."
+        }
+      ]
+    },
+    {
+      "id": "14",
+      "title": "THE FIRST WRONG DROP",
+      "startFrame": 1980,
+      "endFrameExclusive": 2130,
+      "direction": "90 mm macro on Tara's boot. A raindrop hits a puddle. The next drop hangs, reverses and rises. Tilt with it. Her little cloud stretches upward like cotton pulled by a thread, but keeps its base just above her head. Aadi reaches for Tara's hand. A knife edge of darkness crosses their faces. Strip out gulls, traffic and wind, in that order.",
+      "cues": []
+    },
+    {
+      "id": "15",
+      "title": "A MOUTH BIGGER THAN WEATHER",
+      "startFrame": 2130,
+      "endFrameExclusive": 2310,
+      "direction": "18 mm from roof level, behind the siblings. Tilt past the city into a black disc occupying half the sky. Three jaws open one at a time. A pale feeding ram draws back. Far out at sea a whole spiral of water lifts into the throat. A small moon beyond the jaws has a matching circular bite missing. Hold long enough to read that shape. A low groan makes the water tank vibrate.",
+      "cues": [
+        {
+          "id": 22,
+          "startMs": 74000,
+          "endMs": 76600,
+          "speaker": "TARA",
+          "text": "Aadi... where's the rest of the moon?"
+        }
+      ]
+    },
+    {
+      "id": "16",
+      "title": "EVERYBODY TRIES",
+      "startFrame": 2310,
+      "endFrameExclusive": 2460,
+      "direction": "35 mm across the harbour. A squad of fliers drives a column of fire and a twisting lance of water into the black shell. Both glance off. The wake sends the squad tumbling back. In the foreground Veer uses his pressure fist to divert falling masonry away from people on the stairs. Aadi watches the attack fail. Keep the monster fixed relative to the skyline.",
+      "cues": []
+    },
+    {
+      "id": "17",
+      "title": "WHEN",
+      "startFrame": 2460,
+      "endFrameExclusive": 2610,
+      "direction": "55 mm at Tara's eye level. She stands on tiptoe and fastens the loose cape clasp at his collar. He closes his fingers around her small hand, then lets go. She goes under the concrete stair canopy with Veer. Aadi takes two deliberate steps into the open. First clean view of his whole silhouette with the cape loose.",
+      "cues": [
+        {
+          "id": 23,
+          "startMs": 82400,
+          "endMs": 84000,
+          "speaker": "AADI",
+          "text": "I still owe you a ride."
+        },
+        {
+          "id": 24,
+          "startMs": 84200,
+          "endMs": 85900,
+          "speaker": "TARA",
+          "text": "Then come back."
+        }
+      ]
+    },
+    {
+      "id": "18",
+      "title": "LIFTOFF",
+      "startFrame": 2610,
+      "endFrameExclusive": 2760,
+      "direction": "24 mm low beside his heel. His eyes find the throat first. Compress the whole body over planted feet. Pebbles and rain start rising before he does. He drives up through the hips, knees and toes, then accelerates out at upper right. The camera lags for a fraction, whips up and finds him again. Mist peels from the edge of the roof AFTER launch. The saffron hem is last out of frame.",
+      "cues": []
+    },
+    {
+      "id": "19",
+      "title": "HOW FAST",
+      "startFrame": 2760,
+      "endFrameExclusive": 2910,
+      "direction": "28 mm chase from rear three-quarter. Bank between two rising water columns. Aadi leads the turn with eyes, then rib cage, pelvis and feet. He skims a falling ferry mast, rolls one shoulder under it and punches through a cloud deck. The camera briefly loses him in vapour. Above it, the city is a coin far below. Wind drops to an interior heartbeat.",
+      "cues": []
+    },
+    {
+      "id": "20",
+      "title": "BAD ANGLE",
+      "startFrame": 2910,
+      "endFrameExclusive": 3060,
+      "direction": "50 mm side pursuit. The Dredger fills screen right. Aadi opens fire while flying. His twin eye lasers rake the shell and skip away into empty space. He kills the beams and twists clear of the reflection. Leave the shell unmarked. Through a seam he sees two soft red cables flex for an instant. Make the failed attack obvious.",
+      "cues": []
+    },
+    {
+      "id": "21",
+      "title": "THE HIT HE MISSES",
+      "startFrame": 3060,
+      "endFrameExclusive": 3210,
+      "direction": "32 mm wide with the blue horizon low in frame. A black jaw sweeps across from his blind side. He turns too late. It clips his ribs and slings him down-left. His body folds around contact, head follows, knees whip through, then a single uncontrolled tumble. Amber flickers weakly at his ribs. No instant recovery. Give him a sharp involuntary exhale.",
+      "cues": []
+    },
+    {
+      "id": "22",
+      "title": "THE OPENING",
+      "startFrame": 3210,
+      "endFrameExclusive": 3360,
+      "direction": "75 mm tight, looking past his face. He spreads one arm and a knee to arrest the spin. Reflected in his eye, the jaws open to fire. Rack to the exposed red tendons, then the heart directly behind the loaded ram. The protective plates slide shut as the ram retracts a fraction. Aadi understands he has to hold it OPEN. Let him be scared.",
+      "cues": []
+    },
+    {
+      "id": "23",
+      "title": "THE TARGET",
+      "startFrame": 3360,
+      "endFrameExclusive": 3510,
+      "direction": "24 mm neutral overhead looking down the length of the ram. The circular target below is the harbour, the staircase a tiny bright zigzag. Cut on the target shape to a tight view of Tara under the stairs, clutching the lunch tin. Its lid buckles toward the sky. Her shadow disappears. Return to Aadi's point of view on the next cut.",
+      "cues": [
+        {
+          "id": 25,
+          "startMs": 114000,
+          "endMs": 116400,
+          "speaker": "AADI VO",
+          "text": "I could still get clear."
+        }
+      ]
+    },
+    {
+      "id": "24",
+      "title": "THE CHOICE",
+      "startFrame": 3510,
+      "endFrameExclusive": 3630,
+      "direction": "40 mm profile. Aadi accelerates ACROSS the firing line, brakes hard and turns to face the Dredger on the right. He takes one careful breath. Insert the opening composition for the final second, fingers spread. This time we see what is behind him. The whole blue planet. Align the final approach with the teaser. The opening uses a longer edit of this same action.",
+      "cues": [
+        {
+          "id": 26,
+          "startMs": 118050,
+          "endMs": 120500,
+          "speaker": "AADI VO",
+          "text": "She couldn't."
+        }
+      ]
+    },
+    {
+      "id": "25",
+      "title": "THE SECOND CATCH",
+      "startFrame": 3630,
+      "endFrameExclusive": 3780,
+      "direction": "50 mm same profile, same hand position, same screen direction as shot 07. The ram fires. Contact at 02:03.80. Hold the silhouette for two frames. Repeat the dry leather clap from the schoolyard, then cut to near silence. Aadi is practically a speck against the ivory face. His wrist folds a few degrees, elbow bends, shoulder loads and the whole body is driven back. Keep his palm welded to the moving surface. Amber lines race from his hand across the ram in concentric fractures. His eyes stay OPEN.",
+      "cues": []
+    },
+    {
+      "id": "26",
+      "title": "HOLD IT",
+      "startFrame": 3780,
+      "endFrameExclusive": 3900,
+      "direction": "85 mm from the side of his trembling forearm. The backward slide slows to zero. He draws up one knee, angles his trailing leg for balance and sets his left palm beside the right. The three stitches on his right cuff scorch away, exposing a brilliant line of gold beneath. A wide insert shows the entire spear stalled and both red tendons stretched tight. The jaws cannot close. His fear gives way to concentration.",
+      "cues": []
+    },
+    {
+      "id": "27",
+      "title": "CUT IT LOOSE",
+      "startFrame": 3900,
+      "endFrameExclusive": 4050,
+      "direction": "65 mm over his shoulder, just outside the edge of the blunt ram. Both palms stay on its near rim. He leans his head beyond the edge so he has a clear sightline along the shaft. His eyes charge. Twin beams sweep through the first red tendon and then the second. Each recoils toward the throat like a cut cable. Let the audience see the empty gaps. Preserve enough gold in his arms for one return.",
+      "cues": []
+    },
+    {
+      "id": "28",
+      "title": "GIVE IT BACK",
+      "startFrame": 4050,
+      "endFrameExclusive": 4200,
+      "direction": "28 mm locked side wide. Echo the first throw. Aadi lets the ram crowd him a final half metre, draws his elbows in, then extends through spine, shoulders and palms. At 02:17.20 the gold wave leaves both hands. The severed ram shoots back UP its own channel. Hold a clean silhouette and a gap between palms and departing ram before cutting. The ram pierces the exposed heart. A small point of white light inside, then the whole creature folds inward around it. No fragments rain on the city.",
+      "cues": []
+    },
+    {
+      "id": "29",
+      "title": "WEIGHT",
+      "startFrame": 4200,
+      "endFrameExclusive": 4350,
+      "direction": "20 mm extreme wide. A single ring in the high clouds expands out from the collapse. The harbour column loses suction and drops as a vast offshore rain shower. Cut at 02:22 to a street-level 40 mm view. Sunlight moves back across rooftops. The other fliers hover low, looking up at the lone gold speck above them. In the foreground Veer lowers his friend's phone so they can see with their own eyes. A ragged cheer rises from street level. Keep it distant.",
+      "cues": [
+        {
+          "id": 27,
+          "startMs": 142400,
+          "endMs": 144200,
+          "speaker": "VEER",
+          "text": "That's Aadi."
+        }
+      ]
+    },
+    {
+      "id": "30",
+      "title": "FIRST PASSENGER",
+      "startFrame": 4350,
+      "endFrameExclusive": 4500,
+      "direction": "40 mm return to the same landing. Small time cut. Aadi touches down unevenly, bends deep and steadies himself on the railing. Tara hurtles in. He drops to one knee and catches her as gently as the lunch tin. A breath against his shoulder. He turns so she can climb on his back, and supports her under both knees. The torn cuff no longer glows.",
+      "cues": [
+        {
+          "id": 28,
+          "startMs": 147550,
+          "endMs": 149350,
+          "speaker": "AADI",
+          "text": "Going up?"
+        }
+      ]
+    },
+    {
+      "id": "31",
+      "title": "ABOVE IT",
+      "startFrame": 4500,
+      "endFrameExclusive": 4680,
+      "direction": "35 mm side track. They finally outrun the tiny cloud. Tara's arms are around his shoulders. His hands support her legs, cape streaming BEHIND both children. They rise gently out of grey into a sea of peach clouds. Aadi checks that she is comfortable. She spreads one hand in clear air. For two whole seconds there is no rain. Her tiny cloud squeezes through the cloud deck below them and hurries to catch up.",
+      "cues": []
+    },
+    {
+      "id": "32",
+      "title": "VERY LOCAL",
+      "startFrame": 4680,
+      "endFrameExclusive": 4800,
+      "direction": "70 mm frontal two-shot. One drop hits Tara's nose. She looks straight up, offended. Aadi tries and fails to keep a straight face. She laughs first. Cut to ink blue at 02:38.80 with the hand-lettered word ZERO in warm ivory. The last raindrop dots the centre of the O. Let their laughter carry across the cut.",
+      "cues": [
+        {
+          "id": 29,
+          "startMs": 156650,
+          "endMs": 158100,
+          "speaker": "TARA",
+          "text": "Oh, come ON."
+        }
+      ]
+    }
+  ],
+  "markers": [
+    {
+      "frame": 1104,
+      "shot": "07",
+      "event": "fist meets palm"
+    },
+    {
+      "frame": 1236,
+      "shot": "09",
+      "event": "fist separates"
+    },
+    {
+      "frame": 1262,
+      "shot": "09",
+      "event": "awning contact"
+    },
+    {
+      "frame": 2663,
+      "shot": "18",
+      "event": "last toe leaves roof"
+    },
+    {
+      "frame": 3714,
+      "shot": "25",
+      "event": "ram meets palm"
+    },
+    {
+      "frame": 3804,
+      "shot": "26",
+      "event": "second palm engaged"
+    },
+    {
+      "frame": 3850,
+      "shot": "26",
+      "event": "ram stalled"
+    },
+    {
+      "frame": 3972,
+      "shot": "27",
+      "event": "near tendon cut"
+    },
+    {
+      "frame": 4014,
+      "shot": "27",
+      "event": "far tendon cut"
+    },
+    {
+      "frame": 4116,
+      "shot": "28",
+      "event": "ram released"
+    },
+    {
+      "frame": 4160,
+      "shot": "28",
+      "event": "heart collapses"
+    }
+  ]
+}

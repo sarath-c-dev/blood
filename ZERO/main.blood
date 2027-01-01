@@ -1,0 +1,302 @@
+namespace zero
+
+// Builds ZERO.html: poses every frame, runs the cloth, aims the camera, packs
+// the result and joins it to the player.
+
+struct Stage { players: Vec<Player>, place: i64, cloud: V3 = V3 {}, rain: f64 = 0.0, extra: Vec<f64> = [], held: Vec<Pin> = [], near: Vec<u64> = [] }
+fn stage(f: f64) -> Stage {
+    if f < 300.0 { return Stage { players: ward(f), place: 2 } }
+    if f < 480.0 {
+        let p: Vec<Player> = [aadi_stairs(f)]
+        for q in move neighbours(f) { p.push(move q) }
+        let b = bubble(f)
+        return Stage { players: p, place: 3, extra: [b.x,b.y,b.z] }
+    }
+    if f < 840.0 {
+        let t = tara_meet(f-4.0)
+        let held = Vec.new<Pin>()
+        if f >= 582.0 && f < 600.0 { held.push(Pin { i: 142, p: hem_at(f,true) }); held.push(Pin { i: 132, p: hem_at(f,false) }) }
+        let n = tin_at(f)
+        return Stage { players: [aadi_promise(f), tara_promise(f)], place: 1, cloud: v3(t.x,t.y+lerp(lerp(0.98,1.34,ease(f,588.0,604.0)),0.96,ease(f,628.0,656.0))+0.015*std.f64.sin(f*0.11),t.z), rain: 1.0, extra: [n.x,n.y,n.z], held, near: [1] }
+    }
+    if f >= 840.0 && f < 1530.0 {
+        let t = tara_root(f-5.0)
+        return Stage { players: [aadi_landing(f), tara_landing(f), veer_landing(f), friend_landing(f,3), friend_landing(f,4)], place: 1, cloud: v3(t.x,t.y+0.86+0.015*std.f64.sin(f*0.11),t.z), rain: 1.0 }
+    }
+    if f >= 1530.0 && f < 2760.0 { return roof_stage(f) }
+    if f < 2910.0 { return Stage { players: [aadi_race(f)], place: 5 } }
+    if f < 3360.0 { let x = Vec.new<f64>(); beast_marks(f,mut x); let r = rake_at(f); x.push(r.x); x.push(r.y); x.push(r.z); return Stage { players: [aadi_prowl(f)], place: 6, extra: move x } }
+    if f < 3425.0 { let x = Vec.new<f64>(); beast_marks(f,mut x); return Stage { players: [], place: 7, extra: move x } }
+    if f < 3510.0 { let x = Vec.new<f64>(); beast_marks(f,mut x); let t = shelter_tin(f); x.push(t.x); x.push(t.y); x.push(t.z); return Stage { players: [tara_shelter(f)], place: 4, extra: move x } }
+    if f < 4200.0 { let x = Vec.new<f64>(); beast_marks(f,mut x); let r = cut_at(f); x.push(r.x); x.push(r.y); x.push(r.z); return Stage { players: [aadi_orbit(f)], place: 6, extra: move x } }
+    if f < 4260.0 { return Stage { players: [], place: 8 } }
+    if f < 4350.0 { let p = Vec.new<Player>(); p.push(veer_street(f)); p.push(friend_street(f)); for i in [0i64,1,2] { p.push(hoverer(f,i)) }; return Stage { players: move p, place: 1 } }
+    if f < 4500.0 { let t = tara_runs(f-6.0); let c = if f < 4462.0 { v3(t.x,1.58,t.z) } else { mix3(v3(t.x,1.58,t.z),v3(PAD.x+0.15,1.95,PAD.z),ease(f,4462.0,4492.0)) }; return Stage { players: first_passenger(f), place: 1, cloud: c, rain: 1.0, near: [1], held: flip_cape(f) } }
+    Stage { players: above_it(f), place: 8, cloud: chase_cloud(f), rain: 1.0-ease(f,4530.0,4560.0)+ease(f,4664.0,4684.0), near: [1] }
+}
+// As she climbs up, the cape is swung over her and falls behind her back.
+fn flip_cape(f: f64) -> Vec<Pin> {
+    let out = Vec.new<Pin>()
+    if f >= 4444.0 && f < 4478.0 {
+        let q = glide([Dot { f: 4443.0, p: v3(PAD.x+0.20,0.35,PAD.z) }, Dot { f: 4452.0, p: v3(PAD.x+0.62,1.20,PAD.z) }, Dot { f: 4460.0, p: v3(PAD.x+0.66,1.95,PAD.z) }, Dot { f: 4468.0, p: v3(PAD.x+0.80,1.55,PAD.z) }, Dot { f: 4478.0, p: v3(PAD.x+0.74,0.85,PAD.z) }],f)
+        for c in [0i64,3,7,10] { out.push(Pin { i: (132+c).to_u64(), p: plus(q,v3(0.0,0.0,0.07*(c.to_f64()-5.0))) }) }
+    }
+    out
+}
+fn beast_marks(f: f64, mut out: Vec<f64>) { let b = beast(f); for j in b.jaws { out.push(j) }; out.push(b.ram); out.push(b.heart); out.push(b.crush) }
+fn roof_stage(f: f64) -> Stage {
+    let p = Vec.new<Player>()
+    let x = Vec.new<f64>()
+    beast_marks(f,mut x)
+    if f < 1680.0 { p.push(aadi_first(f)); p.push(tara_first(f)); x.push(sheet_lift(f)) }
+    else if f < 1830.0 { p.push(aadi_eyes(f)); let b = bag_at(f); x.push(b.x); x.push(b.y) }
+    else if f < 1980.0 { p.push(aadi_control(f)); p.push(tara_control(f)); let t = tin_drop(f); x.push(t.x); x.push(t.y); x.push(t.z) }
+    else if f < 2310.0 { p.push(aadi_drop(f)); p.push(tara_drop(f)) }
+    else if f < 2460.0 { p.push(aadi_watch(f)); p.push(veer_shield(f)); p.push(huddle(f,8,2.05,-0.55,0.0)); p.push(huddle(f,7,2.55,-0.20,0.6)); p.push(huddle(f,6,3.05,-0.60,1.0)); for i in [0i64,1,2] { p.push(flier(f,i)) }; let r = rubble(f); x.push(r.x); x.push(r.y); x.push(r.z) }
+    else if f < 2610.0 { p.push(aadi_when(f)); p.push(tara_when(f)); p.push(veer_when(f)) }
+    else { p.push(aadi_liftoff(f)) }
+    // Her cloud, a few frames behind her, and pulled thin when the sky inhales.
+    let c = if f < 1680.0 { let g = ease(f-5.0,1588.0,1612.0); v3(lerp(1.72,1.42,g),1.62,lerp(-0.45,-0.70,g)) } else if f < 1980.0 { v3(4.90,2.04,0.06) } else if f < 2310.0 { v3(4.46,1.55,0.0) } else if f < 2540.0 { v3(STAND+0.54,1.60,0.02) } else { let g = ease(f-5.0,2545.0,2584.0); v3(lerp(STAND+0.54,-3.05,g),1.60,lerp(0.02,-2.10,g)) }
+    let on = if f >= 1680.0 && f < 1830.0 || f >= 2310.0 && f < 2460.0 || f >= 2610.0 { 0.0 } else if f < 2000.0 { 1.0 } else { 1.0-ease(f,2000.0,2016.0) }
+    Stage { players: move p, place: 4, cloud: v3(c.x,c.y+0.015*std.f64.sin(f*0.11),c.z), rain: on, extra: move x }
+}
+fn target_of(m: Mark, who: Vec<Skel>) -> V3 {
+    if m.who < 0 { m.p } else if m.who < 100 { eye_point(who[m.who.to_u64()]) } else if m.who < 200 { palm_of(who[(m.who-100).to_u64()],1) } else if m.who < 300 { palm_of(who[(m.who-200).to_u64()],0) } else if m.who < 400 { who[(m.who-300).to_u64()].b[17].p } else { who[(m.who-400).to_u64()].b[16].p }
+}
+// Breath and weight. Ribs rise and fall, hips drift from foot to foot. Effort
+// makes it quicker and deeper.
+fn alive(a: Act, f: f64) -> Act {
+    let k = a.kind.to_f64()
+    let hard = if a.kind == 0 { higher(higher(span(f,1244.0,1256.0,1400.0,1500.0),span(f,1880.0,1888.0,1940.0,1980.0)),higher(span(f,3098.0,3110.0,3380.0,3500.0),higher(0.8*span(f,3716.0,3730.0,3880.0,3930.0),span(f,4364.0,4374.0,4420.0,4470.0)))) } else if a.kind == 2 { higher(span(f,1310.0,1320.0,1420.0,1500.0),0.7*span(f,2416.0,2424.0,2600.0,2610.0)) } else if a.kind == 1 { higher(span(f,1440.0,1448.0,1480.0,1520.0),span(f,4400.0,4406.0,4440.0,4470.0)) } else { 0.0 }
+    let slow = std.f64.sin(f*0.0654+k*1.9)
+    let quick = std.f64.sin(f*0.142+k*0.8)
+    // One careful breath before the ram.
+    let one = if a.kind == 0 { 1.6*span(f,3581.0,3593.0,3596.0,3610.0) } else { 0.0 }
+    let b = slow*(1.0-hard)+1.7*hard*quick+one
+    let p = a.p
+    let on_feet = a.lf.w > 0.999 && a.rf.w > 0.999
+    let drift = if on_feet { 1.0 } else { 0.0 }
+    Act { breath: b, pos: plus(a.pos,v3(0.0035*drift*std.f64.sin(f*0.037+k*2.3),0.0,0.0045*drift*std.f64.sin(f*0.029+k))), p: Pose { lean: p.lean-0.7*b, nod: p.nod+0.5*b, lu: p.lu+0.13*b, ru: p.ru+0.13*b, hr: p.hr+0.7*drift*std.f64.sin(f*0.029+k), side: p.side-0.6*drift*std.f64.sin(f*0.029+k), lc: unit(p.lc+0.018*std.f64.sin(f*0.061+k)), rc: unit(p.rc+0.018*std.f64.sin(f*0.053+k+1.0)), ..p }, ..a }
+}
+// Solve everyone, then let them look at each other. Eyes arrive first and the
+// head follows three frames later.
+fn people(s: Stage, f: f64) -> Vec<Skel> {
+    let out = Vec.new<Skel>()
+    for p in s.players { out.push(solve(alive(p.act,f))) }
+    for i in 0..s.players.len() {
+        let eyes = V3 {}
+        let head = V3 {}
+        let hw = 0.0
+        let dip = 0.0
+        let lid = 1.0
+        for j in 0..s.players[i].looks.len() {
+            let m = s.players[i].looks[j]
+            let q = target_of(m,out)
+            let u = if j == 0 { 1.0 } else { ease(f,m.f,m.f+3.0) }
+            let v = if j == 0 { 1.0 } else { ease(f,m.f+3.0,m.f+13.0) }
+            eyes = mix3(eyes,q,u)
+            head = mix3(head,q,v)
+            hw = lerp(hw,m.hw,v)
+            // A turning head dips through its arc, and the eyes blink on the way.
+            if j > 0 && m.hw > 0.3 { dip = dip+4.5*m.hw*std.f64.sin(3.14159265*v); if open_eyed(f) == false { lid = lower(lid,1.0-0.92*span(f,m.f+1.0,m.f+3.0,m.f+4.0,m.f+8.0)) } }
+        }
+        out[i].act.eyes = eyes
+        out[i].act.head = head
+        out[i].act.hw = hw
+        out[i].act.p.nod = out[i].act.p.nod+dip
+        out[i].act.face.lu = out[i].act.face.lu*lid
+        out[i].act.face.ru = out[i].act.face.ru*lid
+        regard(mut out[i],f)
+    }
+    out
+}
+
+// ---- Packing.
+fn short(mut out: std.bytes.Bytes, x: f64) {
+    let v = std.f64.floor(x+0.5)
+    let n = (if v > 32767.0 { 32767.0 } else if v < -32767.0 { -32767.0 } else { v }).to_i64()
+    let w = if n < 0 { n+65536 } else { n }
+    out.push_byte((w%256).to_u8())
+    out.push_byte((w/256).to_u8())
+}
+fn long(mut out: std.bytes.Bytes, x: f64) {
+    let n = std.f64.floor(x*10000.0+0.5)
+    let high = std.f64.floor(n/32768.0)
+    short(mut out,high)
+    short(mut out,n-high*32768.0)
+}
+fn place(mut out: std.bytes.Bytes, p: V3) { long(mut out,p.x); long(mut out,p.y); long(mut out,p.z) }
+fn spin(mut out: std.bytes.Bytes, m: M3) {
+    // A rotation as a unit quaternion.
+    let t = m.x.x+m.y.y+m.z.z
+    let q = if t > 0.0 { let s = std.f64.sqrt(t+1.0)*2.0; [(m.y.z-m.z.y)/s,(m.z.x-m.x.z)/s,(m.x.y-m.y.x)/s,0.25*s] }
+        else if m.x.x > m.y.y && m.x.x > m.z.z { let s = std.f64.sqrt(1.0+m.x.x-m.y.y-m.z.z)*2.0; [0.25*s,(m.y.x+m.x.y)/s,(m.z.x+m.x.z)/s,(m.y.z-m.z.y)/s] }
+        else if m.y.y > m.z.z { let s = std.f64.sqrt(1.0+m.y.y-m.x.x-m.z.z)*2.0; [(m.y.x+m.x.y)/s,0.25*s,(m.z.y+m.y.z)/s,(m.z.x-m.x.z)/s] }
+        else { let s = std.f64.sqrt(1.0+m.z.z-m.x.x-m.y.y)*2.0; [(m.z.x+m.x.z)/s,(m.z.y+m.y.z)/s,0.25*s,(m.x.y-m.y.x)/s] }
+    for v in q { short(mut out,v*32000.0) }
+}
+fn pack_person(mut out: std.bytes.Bytes, s: Skel) {
+    short(mut out,s.kind.to_f64())
+    let o = s.b[0].p
+    place(mut out,o)
+    for b in s.b {
+        let d = minus(b.p,o)
+        for v in [d.x,d.y,d.z] { short(mut out,v*10000.0) }
+        spin(mut out,b.r)
+    }
+    let p = s.act.p
+    let x = s.act.face
+    for v in [p.lc,p.ld,p.lh,p.rc,p.rd,p.rh,x.li,x.lo,x.ri,x.ro,x.lu,x.ru,x.low,x.smile,x.open,x.wide,x.round,s.gx*0.05,s.gy*0.05,s.act.charge,s.act.flow,s.act.tag,s.act.breath] { short(mut out,v*8000.0) }
+}
+// Every story frame, solved in order so the cape carries on through the cuts.
+struct Take { who: Vec<Vec<Skel>>, cloth: Vec<Vec<V3>>, first: i64 }
+fn rehearse(a: i64, b: i64) -> Take {
+    let out = Vec.new<Vec<Skel>>()
+    let sheets = Vec.new<Vec<V3>>()
+    let cloth = Cloth { at: [], speed: [], pins: [], fold: 1.0 }
+    for s in a..b {
+        let f = s.to_f64()
+        let st = stage(f)
+        let who = people(st,f)
+        if who.len() > 0 && who[0].kind == 0 {
+            let air = air_at(s)
+            let others = Vec.new<Rod>()
+            for j in st.near { let b = who[j].b; others.push(Rod { a: b[2].p, b: bone(who[j],3,v3(0.0,0.15,0.0)), r: 0.125 }); others.push(Rod { a: b[0].p, b: b[2].p, r: 0.13 }) }
+            if s == a || fresh(s) || cloth.at.len() == 0 {
+                let was = people(stage(f+1.0),f+1.0)
+                cloth = hang(who[0],others,times(minus(was[0].b[0].p,who[0].b[0].p),30.0),air,f/30.0)
+            } else {
+                let top = clips(who[0])
+                let from = cloth.pins.clone()
+                for i in 1..7 {
+                    let u = i.to_f64()/6.0
+                    let mid = Vec.new<V3>()
+                    for j in 0..11u64 { mid.push(mix3(from[j],top[j],u)) }
+                    let held = Vec.new<Pin>()
+                    for h in st.held { held.push(Pin { i: h.i, p: mix3(cloth.at[h.i],h.p,1.0/(7.0-i.to_f64())) }) }
+                    step(mut cloth,mid,rods(who[0]),others,held,air,1.0/180.0,(f-1.0+u)/30.0)
+                }
+                cloth.pins = top.clone()
+            }
+            // Over their heads, the cape follows the path his hands give it.
+            if f >= 590.0 && f < 840.0 {
+                let u = ease(f,590.0,612.0)
+                for r in 1..ROWS { for c in 0..COLS { let i = (r*COLS+c).to_u64(); cloth.at[i] = mix3(cloth.at[i],canopy(f,r.to_f64(),c.to_f64()/5.0-1.0),u)
+                    let up = cloth.at[i-COLS.to_u64()]
+                    let d = minus(cloth.at[i],up)
+                    let most = drop_of(c)*air.fold*1.35
+                    if size_of(d) > most { cloth.at[i] = plus(up,times(norm3(d),most)) } } }
+            }
+            sheets.push(cloth.at.clone())
+        } else { sheets.push([]) }
+        out.push(move who)
+    }
+    Take { who: out, cloth: sheets, first: a }
+}
+struct Reel { data: std.bytes.Bytes, starts: Vec<u64> }
+fn expose(a: i64, b: i64) -> Reel {
+    let data = std.bytes.Bytes.with_capacity(12000000)
+    let starts = Vec.new<u64>()
+    let take = rehearse(120,b)
+    for n in a..b {
+        starts.push(data.len()/2)
+        let f = story_of(n)
+        let st = stage(f.to_f64())
+        let who = take.who[(f-take.first).to_u64()]
+        let sheet = take.cloth[(f-take.first).to_u64()]
+        let c = camera(n,who)
+        short(mut data,shot_of(n).to_f64())
+        short(mut data,f.to_f64())
+        short(mut data,st.place.to_f64())
+        place(mut data,c.eye)
+        place(mut data,c.aim)
+        short(mut data,fov_of(c.mm)*200.0)
+        short(mut data,c.roll*100.0)
+        short(mut data,c.focus*100.0)
+        short(mut data,c.blur*1000.0)
+        place(mut data,st.cloud)
+        short(mut data,st.rain*1000.0)
+        short(mut data,st.extra.len().to_f64())
+        for v in st.extra { long(mut data,v) }
+        short(mut data,who.len().to_f64())
+        for s in who { pack_person(mut data,s) }
+        short(mut data,sheet.len().to_f64())
+        if sheet.len() > 0 {
+            let o = sheet[5]
+            place(mut data,o)
+            for q in sheet { let d = minus(q,o); for v in [d.x,d.y,d.z] { short(mut data,v*5000.0) } }
+        }
+    }
+    Reel { data, starts }
+}
+fn builds() -> str {
+    let out = ""
+    for k in 0..13 {
+        let b = build_of(k.to_i64())
+        out.push("{thigh:${b.thigh},shin:${b.shin},ankle:${b.ankle},hip:${b.hip},hipy:${b.hipy},spine:${b.spine},shoulder:${b.shoulder},shy:${b.shy},neckb:${b.neckb},neck:${b.neck},upper:${b.upper},fore:${b.fore},hand:${b.hand},foot:${b.foot},head:${b.head},bulk:${b.bulk}},")
+    }
+    out
+}
+// Every stretch of frames where somebody cannot reach what they should.
+fn survey(a: i64, b: i64) -> str {
+    let out = ""
+    let open = Vec.filled<i64>(12,-1)
+    let worst = Vec.filled<f64>(12,0.0)
+    for n in a..b+1 {
+        let st = stage(n.to_f64())
+        let who = people(st,n.to_f64())
+        for i in 0..12u64 {
+            let m = if n < b && i < who.len() { who[i].miss } else { 0.0 }
+            if m > 0.004 { if open[i] < 0 { open[i] = n; worst[i] = 0.0 }; worst[i] = higher(worst[i],m) }
+            else if open[i] >= 0 { let kind = if i < who.len() { who[i].kind } else { -1 }; out.push("person $kind frames ${open[i]}-${n-1} short by ${std.f64.floor(worst[i]*1000.0)} mm\n"); open[i] = -1 }
+        }
+        for f in [1099i64,1101,1103,1104,1106,1112,1118,1162,1208,1230,1236,1238,1240,1244] { if n == f && who.len() > 2 { let g = minus(knuckles_of(who[2],1),palm_of(who[0],1)); out.push("  $n fist to palm ${std.f64.floor(size_of(g)*1000.0)} mm\n") } }
+    }
+    out
+}
+pub fn main() -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env } fails { std.sys.IoError } {
+    if std.os.args().len() > 0 {
+        std.sys.Stdio.write_out(survey(120,4800))?
+        let take = rehearse(300,4764)
+        for s in 301i64..4764 {
+            let a = take.cloth[(s-301).to_u64()]
+            let b = take.cloth[(s-300).to_u64()]
+            if a.len() > 0 && b.len() > 0 && !fresh(s) {
+                let go = size_of(minus(take.who[(s-300).to_u64()][0].b[1].p,take.who[(s-301).to_u64()][0].b[1].p))
+                let leap = size_of(minus(b[126],a[126]))-2.2*go
+                if leap > 0.42 { std.sys.Stdio.write_out("hem moves ${std.f64.floor(leap*100.0)} cm in one frame at $s\n")? }
+            }
+        }
+        return 0
+    }
+    let first: i64 = 0
+    let last: i64 = 4800
+    let reel = expose(first,last)
+    let out = std.bytes.Bytes.with_capacity(24000000)
+    std.sys.Fs.read_into("screen.html",mut out)?
+    out.push_str("\nconst FIRST=$first,BUILDS=[")
+    out.push_str(builds())
+    out.push_str("],SHOTS=[")
+    for s in shots() { out.push_str("{id:${s.id},name:'${s.name}',a:${s.a},b:${s.b}},") }
+    out.push_str("],LINES=[")
+    for l in lines() { let vo: i64 = if l.vo { 1 } else { 0 }; out.push_str("{who:${l.who},a:${l.a},b:${l.b},vo:$vo,text:\"${l.text}\"},") }
+    // Any recorded line found in narration/ is built into the film.
+    out.push_str("],VOICES={")
+    for i in 1..30 {
+        let two = if i < 10 { "0$i" } else { "$i" }
+        for kind in ["wav","mp3","m4a","aac","ogg","webm"] {
+            let path = "narration/$two.$kind"
+            if std.sys.Fs.exists(path)? { let b = std.bytes.Bytes.new(); std.sys.Fs.read_into(path,mut b)?; out.push_str("$i:'"); out.push_str(std.enc.base64_str(b,.Standard)); out.push_str("',") }
+        }
+    }
+    out.push_str("},INDEX=[")
+    for s in reel.starts { out.push_u64(s); out.push_str(",") }
+    out.push_str("],NEGATIVE='")
+    out.push_str(std.enc.base64_str(reel.data,.Standard))
+    out.push_str("';\n")
+    for name in ["lens.js","wardrobe.js","people.js","places.js","beast.js","heavens.js","effects.js","sound.js","export.js","player.js"] { std.sys.Fs.read_into(name,mut out)? }
+    out.push_str("\n</script></body></html>\n")
+    std.sys.Fs.write_atomic("ZERO.html",out)?
+    std.sys.Stdio.write_out("ZERO / ${reel.starts.len()} frames / ${reel.data.len()} bytes\n")?
+    0
+}

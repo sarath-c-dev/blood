@@ -1,0 +1,390 @@
+﻿ZERO: NARRATION SCRIPT
+======================
+
+29 lines, in film order. 19 of the 32 scenes have words. The others
+are meant to stay quiet.
+
+HOW TO USE IT
+1. Generate or record each line as its own sound file.
+2. Name the file by its number: 01.mp3, 02.mp3 ... 29.mp3
+   (wav, m4a, aac, ogg and webm also work).
+3. Put the files in the "narration" folder and run reel.exe.
+   Each line then plays at exactly the start time shown here.
+
+Say only the words after SAY. Keep each file no longer than LENGTH, with
+no silence at the beginning, or it will start late. Loudness is matched
+for you.
+
+THE VOICES  (natural English with an Indian rhythm)
+AADI   17, a boy. Gentle and unsure, like telling his sister a secret.
+TARA   9, a girl. Direct and serious. No baby voice.
+VEER   18, a boy. A loud show-off until the punch, quieter after it.
+
+"AADI (thinking)" is narration, so his mouth stays closed on screen.
+"AADI", "TARA" and "VEER" are spoken aloud and their mouths move.
+
+------------------------------------------------------------------------
+SCENE 01   THE SECOND TIME   0:00 to 0:04
+On screen: High above the planet. Aadi raises a trembling hand as a
+giant ivory ram rushes at him.
+
+   FILE 01   AADI (thinking)
+   START  0:00.35   END  0:03.55   LENGTH  3.20 seconds
+   SAY    The first time I did this, I broke a window.
+   HOW    Quiet, a little embarrassed, as if telling a secret.
+
+------------------------------------------------------------------------
+SCENE 02   SIX TESTS   0:04 to 0:10
+On screen: A newborn under a brass scanner. Six tests, all zero. The
+nurse tries her own finger and a daisy sprouts.
+
+   FILE 02   AADI (thinking)
+   START  0:04.25   END  0:06.90   LENGTH  2.65 seconds
+   SAY    Everybody's born with one power.
+   HOW    Plain and matter-of-fact.
+
+   FILE 03   AADI (thinking)
+   START  0:07.10   END  0:09.55   LENGTH  2.45 seconds
+   SAY    Six tests. Still zero.
+   HOW    Dry. Small pause after "tests".
+
+------------------------------------------------------------------------
+SCENE 03   THE LONG WAY   0:10 to 0:16
+On screen: Teenage Aadi climbs a very long staircase while everyone
+around him uses a power without effort.
+
+   FILE 04   AADI (thinking)
+   START  0:10.30   END  0:12.45   LENGTH  2.15 seconds
+   SAY    I got very good at stairs.
+   HOW    Deadpan joke.
+
+   FILE 05   AADI (thinking)
+   START  0:12.90   END  0:15.70   LENGTH  2.80 seconds
+   SAY    Veer waited at the top. Every day.
+   HOW    Lower, resigned. Small pause before "Every day".
+
+------------------------------------------------------------------------
+SCENE 04   LOCAL WEATHER   0:16 to 0:22
+On screen: His little sister Tara trots up under her own tiny rain
+cloud. He pulls his cape over them both.
+
+   FILE 06   AADI (thinking)
+   START  0:16.40   END  0:18.10   LENGTH  1.70 seconds
+   SAY    My sister got weather.
+   HOW    Fond.
+
+   FILE 07   AADI (thinking)
+   START  0:19.00   END  0:20.30   LENGTH  1.30 seconds
+   SAY    Very local.
+   HOW    Straight-faced joke.
+
+------------------------------------------------------------------------
+SCENE 05   THE PROMISE   0:22 to 0:28
+On screen: Under the yellow cape. They hook little fingers on the last
+word.
+
+   FILE 08   TARA
+   START  0:22.10   END  0:24.95   LENGTH  2.85 seconds
+   SAY    When you learn to fly, take me above it.
+   HOW    Completely serious. She means it.
+
+   FILE 09   AADI
+   START  0:25.05   END  0:26.15   LENGTH  1.10 seconds
+   SAY    Tara, I can't—
+   HOW    Gentle. She cuts him off, so stop sharply on "can't".
+
+   FILE 10   TARA
+   START  0:26.30   END  0:27.60   LENGTH  1.30 seconds
+   SAY    I said when.
+   HOW    Firm and calm. She has decided.
+
+------------------------------------------------------------------------
+SCENE 06   THE ROUTINE   0:28 to 0:34
+On screen: Veer and two friends step in. Aadi moves Tara behind him.
+
+   FILE 11   VEER
+   START  0:28.40   END  0:30.45   LENGTH  2.05 seconds
+   SAY    Zero! Show them your trick.
+   HOW    Loud and showing off for his friends.
+
+   FILE 12   AADI
+   START  0:30.75   END  0:31.55   LENGTH  0.80 seconds
+   SAY    Which one?
+   HOW    Flat and tired.
+
+   FILE 13   VEER
+   START  0:32.00   END  0:33.20   LENGTH  1.20 seconds
+   SAY    Getting back up.
+   HOW    Smug.
+
+------------------------------------------------------------------------
+SCENE 07   THE FIRST CATCH   0:34 to 0:38
+On screen: Veer punches. Aadi catches the fist by accident.
+
+   No words in this scene.
+
+------------------------------------------------------------------------
+SCENE 08   WAIT   0:38 to 0:41
+On screen: The fist is still in his hand. Neither of them understands
+it.
+
+   FILE 14   AADI
+   START  0:39.10   END  0:40.40   LENGTH  1.30 seconds
+   SAY    I didn't mean to.
+   HOW    Shaken, almost a whisper.
+
+------------------------------------------------------------------------
+SCENE 09   TOO MUCH   0:41 to 0:46
+On screen: The force goes back. Veer flies into the fruit stall and
+lands in the baskets. Aadi runs to him.
+
+   FILE 15   AADI
+   START  0:44.35   END  0:45.70   LENGTH  1.35 seconds
+   SAY    Veer! You okay?
+   HOW    Shouted, really worried.
+
+------------------------------------------------------------------------
+SCENE 10   PROOF   0:46 to 0:51
+On screen: Aadi helps him up. Tara turns Aadi's palm over, looking for a
+switch.
+
+   FILE 16   VEER
+   START  0:46.50   END  0:48.15   LENGTH  1.65 seconds
+   SAY    You caught my punch.
+   HOW    Stunned.
+
+   FILE 17   TARA
+   START  0:48.65   END  0:50.45   LENGTH  1.80 seconds
+   SAY    Do you do anything else?
+   HOW    Curious, not impressed.
+
+------------------------------------------------------------------------
+SCENE 11   FIRST FLIGHT   0:51 to 0:56
+On screen: First flight, badly. Tara lifts a washing sheet and finds his
+upside-down face.
+
+   FILE 18   AADI
+   START  0:54.25   END  0:55.65   LENGTH  1.40 seconds
+   SAY    Apparently.
+   HOW    Out of breath and amazed. A short laugh can follow.
+
+------------------------------------------------------------------------
+SCENE 12   THE EYES   0:56 to 1:01
+On screen: He catches a swinging sandbag. His eyes glow, and two beams
+cut the corner off a sign.
+
+   FILE 19   AADI (thinking)
+   START  0:56.30   END  0:58.50   LENGTH  2.20 seconds
+   SAY    Whatever hit me, I could keep.
+   HOW    Starting to believe it.
+
+   FILE 20   AADI (thinking)
+   START  0:59.05   END  1:00.70   LENGTH  1.65 seconds
+   SAY    Or give back.
+   HOW    Light, with a smile.
+
+------------------------------------------------------------------------
+SCENE 13   CONTROL   1:01 to 1:06
+On screen: Tara drops her lunch tin. He crosses the whole roof and
+catches it.
+
+   FILE 21   TARA
+   START  1:04.05   END  1:05.50   LENGTH  1.45 seconds
+   SAY    Okay. My turn.
+   HOW    Brisk. Hands on hips.
+
+------------------------------------------------------------------------
+SCENE 14   THE FIRST WRONG DROP   1:06 to 1:11
+On screen: A raindrop falls upward. A shadow crosses their faces.
+
+   No words in this scene.
+
+------------------------------------------------------------------------
+SCENE 15   A MOUTH BIGGER THAN WEATHER   1:11 to 1:17
+On screen: The Dredger opens in the sky. The moon has a bite missing.
+
+   FILE 22   TARA
+   START  1:14.00   END  1:16.60   LENGTH  2.60 seconds
+   SAY    Aadi... where's the rest of the moon?
+   HOW    Small voice, slowly afraid. Pause after "Aadi".
+
+------------------------------------------------------------------------
+SCENE 16   EVERYBODY TRIES   1:17 to 1:22
+On screen: The city's fliers attack with fire and water. It does
+nothing.
+
+   No words in this scene.
+
+------------------------------------------------------------------------
+SCENE 17   WHEN   1:22 to 1:27
+On screen: Tara fastens his cape clasp. He holds her hand, then lets go.
+
+   FILE 23   AADI
+   START  1:22.40   END  1:24.00   LENGTH  1.60 seconds
+   SAY    I still owe you a ride.
+   HOW    Warm, trying to sound sure.
+
+   FILE 24   TARA
+   START  1:24.20   END  1:25.90   LENGTH  1.70 seconds
+   SAY    Then come back.
+   HOW    Steady. Not crying.
+
+------------------------------------------------------------------------
+SCENE 18   LIFTOFF   1:27 to 1:32
+On screen: He crouches, and launches.
+
+   No words in this scene.
+
+------------------------------------------------------------------------
+SCENE 19   HOW FAST   1:32 to 1:37
+On screen: He races between columns of rising water and through the
+clouds.
+
+   No words in this scene.
+
+------------------------------------------------------------------------
+SCENE 20   BAD ANGLE   1:37 to 1:42
+On screen: His eye beams slide off the closed shell.
+
+   No words in this scene.
+
+------------------------------------------------------------------------
+SCENE 21   THE HIT HE MISSES   1:42 to 1:47
+On screen: A jaw hits him from the side he is not watching.
+
+   No words in this scene.
+
+------------------------------------------------------------------------
+SCENE 22   THE OPENING   1:47 to 1:52
+On screen: He sees the red tendons and the heart behind the ram.
+
+   No words in this scene.
+
+------------------------------------------------------------------------
+SCENE 23   THE TARGET   1:52 to 1:57
+On screen: The ram is aimed at the harbour. Tara is under the stairs.
+
+   FILE 25   AADI (thinking)
+   START  1:54.00   END  1:56.40   LENGTH  2.40 seconds
+   SAY    I could still get clear.
+   HOW    Honest and scared.
+
+------------------------------------------------------------------------
+SCENE 24   THE CHOICE   1:57 to 2:01
+On screen: He flies across the firing line, turns to face it, and takes
+one breath.
+
+   FILE 26   AADI (thinking)
+   START  1:58.05   END  2:00.50   LENGTH  2.45 seconds
+   SAY    She couldn't.
+   HOW    Very quiet. Leave silence around it.
+
+------------------------------------------------------------------------
+SCENE 25   THE SECOND CATCH   2:01 to 2:06
+On screen: The ram fires. He catches it, this time on purpose.
+
+   No words in this scene.
+
+------------------------------------------------------------------------
+SCENE 26   HOLD IT   2:06 to 2:10
+On screen: He holds it until it stops.
+
+   No words in this scene.
+
+------------------------------------------------------------------------
+SCENE 27   CUT IT LOOSE   2:10 to 2:15
+On screen: He cuts the two tendons with his eyes.
+
+   No words in this scene.
+
+------------------------------------------------------------------------
+SCENE 28   GIVE IT BACK   2:15 to 2:20
+On screen: He throws the ram back. It pierces the heart and the creature
+folds in on itself.
+
+   No words in this scene.
+
+------------------------------------------------------------------------
+SCENE 29   WEIGHT   2:20 to 2:25
+On screen: Sunlight comes back. Veer lowers his friend's phone so they
+can see for themselves.
+
+   FILE 27   VEER
+   START  2:22.40   END  2:24.20   LENGTH  1.80 seconds
+   SAY    That's Aadi.
+   HOW    Soft recognition, said to his friend.
+
+------------------------------------------------------------------------
+SCENE 30   FIRST PASSENGER   2:25 to 2:30
+On screen: Aadi lands. Tara runs into his arms. He lets her climb on his
+back.
+
+   FILE 28   AADI
+   START  2:27.55   END  2:29.35   LENGTH  1.80 seconds
+   SAY    Going up?
+   HOW    Warm, teasing.
+
+------------------------------------------------------------------------
+SCENE 31   ABOVE IT   2:30 to 2:36
+On screen: They rise into clear air above the clouds. For two seconds,
+no rain.
+
+   No words in this scene.
+
+------------------------------------------------------------------------
+SCENE 32   VERY LOCAL   2:36 to 2:40
+On screen: One drop hits Tara's nose. They both laugh. The title: ZERO.
+
+   FILE 29   TARA
+   START  2:36.65   END  2:38.10   LENGTH  1.45 seconds
+   SAY    Oh, come ON.
+   HOW    Outraged, then it turns into laughter.
+
+========================================================================
+WORDS ONLY, ONE VOICE AT A TIME
+Paste these if your voice tool makes one character at a time.
+The number is the file name. Do not include it in the speech.
+
+AADI, THINKING (narration)
+01   The first time I did this, I broke a window.   [3.2 s]
+02   Everybody's born with one power.   [2.7 s]
+03   Six tests. Still zero.   [2.5 s]
+04   I got very good at stairs.   [2.1 s]
+05   Veer waited at the top. Every day.   [2.8 s]
+06   My sister got weather.   [1.7 s]
+07   Very local.   [1.3 s]
+19   Whatever hit me, I could keep.   [2.2 s]
+20   Or give back.   [1.7 s]
+25   I could still get clear.   [2.4 s]
+26   She couldn't.   [2.5 s]
+
+AADI, SPEAKING
+09   Tara, I can't—   [1.1 s]
+12   Which one?   [0.8 s]
+14   I didn't mean to.   [1.3 s]
+15   Veer! You okay?   [1.4 s]
+18   Apparently.   [1.4 s]
+23   I still owe you a ride.   [1.6 s]
+28   Going up?   [1.8 s]
+
+TARA
+08   When you learn to fly, take me above it.   [2.8 s]
+10   I said when.   [1.3 s]
+17   Do you do anything else?   [1.8 s]
+21   Okay. My turn.   [1.5 s]
+22   Aadi... where's the rest of the moon?   [2.6 s]
+24   Then come back.   [1.7 s]
+29   Oh, come ON.   [1.4 s]
+
+VEER
+11   Zero! Show them your trick.   [2.1 s]
+13   Getting back up.   [1.2 s]
+16   You caught my punch.   [1.6 s]
+27   That's Aadi.   [1.8 s]
+
+========================================================================
+LAUGHS (optional, best from real people)
+- Aadi, after line 18, at about 0:55.7. Add it to the end of file 18.
+- Tara, then Aadi, after line 29, at about 2:38.2, carrying on over the
+  title. Add it to the end of file 29.
+  These two files may run longer than LENGTH.

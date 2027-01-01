@@ -1,0 +1,384 @@
+namespace zero
+
+// The skeleton. Metres and degrees. +Y is up. At yaw 0 a person faces +Z, so
+// the anatomical left is +X. Every joint is solved here and nowhere else: the
+// player only draws the bones it is given, so what the tests measure is what
+// the audience sees.
+
+@derive(Copy) struct V3 { x: f64 = 0.0, y: f64 = 0.0, z: f64 = 0.0 }
+fn v3(x: f64, y: f64, z: f64) -> V3 { V3 { x, y, z } }
+fn plus(a: V3, b: V3) -> V3 { V3 { x: a.x+b.x, y: a.y+b.y, z: a.z+b.z } }
+fn minus(a: V3, b: V3) -> V3 { V3 { x: a.x-b.x, y: a.y-b.y, z: a.z-b.z } }
+fn times(a: V3, k: f64) -> V3 { V3 { x: a.x*k, y: a.y*k, z: a.z*k } }
+fn dot3(a: V3, b: V3) -> f64 { a.x*b.x+a.y*b.y+a.z*b.z }
+fn cross3(a: V3, b: V3) -> V3 { V3 { x: a.y*b.z-a.z*b.y, y: a.z*b.x-a.x*b.z, z: a.x*b.y-a.y*b.x } }
+fn size_of(a: V3) -> f64 { std.f64.sqrt(dot3(a,a)) }
+fn norm3(a: V3) -> V3 { times(a,1.0/higher(size_of(a),0.0000001)) }
+fn mix3(a: V3, b: V3, u: f64) -> V3 { V3 { x: lerp(a.x,b.x,u), y: lerp(a.y,b.y,u), z: lerp(a.z,b.z,u) } }
+fn cosd(a: f64) -> f64 { std.f64.cos(a*0.017453292519943) }
+fn sind(a: f64) -> f64 { std.f64.sin(a*0.017453292519943) }
+fn atan2d(y: f64, x: f64) -> f64 { std.f64.atan2(y,x)*57.29577951308232 }
+fn higher(a: f64, b: f64) -> f64 { if a > b { a } else { b } }
+fn lower(a: f64, b: f64) -> f64 { if a < b { a } else { b } }
+fn clamp(x: f64, a: f64, b: f64) -> f64 { lower(b,higher(a,x)) }
+fn unit(x: f64) -> f64 { clamp(x,0.0,1.0) }
+fn lerp(a: f64, b: f64, u: f64) -> f64 { a+(b-a)*u }
+fn ramp(t: f64, a: f64, b: f64) -> f64 { unit((t-a)/(b-a)) }
+fn ease(t: f64, a: f64, b: f64) -> f64 { let u = ramp(t,a,b); u*u*(3.0-2.0*u) }
+// Rises from a to b and falls again from c to d.
+fn span(t: f64, a: f64, b: f64, c: f64, d: f64) -> f64 { ease(t,a,b)*(1.0-ease(t,c,d)) }
+
+// A rotation, stored as the directions of its three axes.
+@derive(Copy) struct M3 { x: V3 = V3 { x: 1.0 }, y: V3 = V3 { y: 1.0 }, z: V3 = V3 { z: 1.0 } }
+fn turn(m: M3, p: V3) -> V3 { V3 { x: m.x.x*p.x+m.y.x*p.y+m.z.x*p.z, y: m.x.y*p.x+m.y.y*p.y+m.z.y*p.z, z: m.x.z*p.x+m.y.z*p.y+m.z.z*p.z } }
+fn back(m: M3, p: V3) -> V3 { v3(dot3(m.x,p),dot3(m.y,p),dot3(m.z,p)) }
+fn join(a: M3, b: M3) -> M3 { M3 { x: turn(a,b.x), y: turn(a,b.y), z: turn(a,b.z) } }
+fn rot_x(a: f64) -> M3 { M3 { y: v3(0.0,cosd(a),sind(a)), z: v3(0.0,-sind(a),cosd(a)) } }
+fn rot_y(a: f64) -> M3 { M3 { x: v3(cosd(a),0.0,-sind(a)), z: v3(sind(a),0.0,cosd(a)) } }
+fn rot_z(a: f64) -> M3 { M3 { x: v3(cosd(a),sind(a),0.0), y: v3(-sind(a),cosd(a),0.0) } }
+// Y and Z as near as possible to what was asked, always square.
+fn frame_of(y: V3, z: V3) -> M3 {
+    let j = norm3(y)
+    let i = norm3(cross3(j,z))
+    M3 { x: i, y: j, z: cross3(i,j) }
+}
+fn blend(a: M3, b: M3, u: f64) -> M3 { if u <= 0.0 { a } else if u >= 1.0 { b } else { frame_of(mix3(a.y,b.y,u),mix3(a.z,b.z,u)) } }
+
+// ---- People. One row per build. Lengths follow the joints.
+@derive(Copy) struct Build {
+    thigh: f64 = 0.42, shin: f64 = 0.41, ankle: f64 = 0.078, hip: f64 = 0.088, hipy: f64 = 0.04,
+    spine: f64 = 0.12, shoulder: f64 = 0.168, shy: f64 = 0.295, neckb: f64 = 0.345, neck: f64 = 0.088,
+    upper: f64 = 0.275, fore: f64 = 0.25, hand: f64 = 1.0, foot: f64 = 1.0, head: f64 = 1.0, bulk: f64 = 1.0
+}
+fn build_of(kind: i64) -> Build {
+    if kind == 1 { Build { thigh: 0.295, shin: 0.285, ankle: 0.070, hip: 0.066, hipy: 0.03, spine: 0.09, shoulder: 0.122, shy: 0.212, neckb: 0.250, neck: 0.058, upper: 0.195, fore: 0.18, hand: 0.78, foot: 0.80, head: 0.95, bulk: 0.76 } }
+    else if kind == 2 { Build { thigh: 0.435, shin: 0.425, ankle: 0.080, hip: 0.094, shoulder: 0.186, shy: 0.305, neckb: 0.357, neck: 0.088, upper: 0.285, fore: 0.26, hand: 1.06, foot: 1.06, head: 1.0, bulk: 1.10 } }
+    else if kind == 7 { Build { thigh: 0.33, shin: 0.32, ankle: 0.070, hip: 0.072, hipy: 0.03, spine: 0.10, shoulder: 0.135, shy: 0.235, neckb: 0.277, neck: 0.066, upper: 0.215, fore: 0.20, hand: 0.84, foot: 0.86, head: 0.97, bulk: 0.82 } }
+    else if kind == 12 { Build { thigh: 0.10, shin: 0.09, ankle: 0.03, hip: 0.032, hipy: 0.01, spine: 0.055, shoulder: 0.066, shy: 0.120, neckb: 0.140, neck: 0.018, upper: 0.086, fore: 0.078, hand: 0.42, foot: 0.40, head: 0.66, bulk: 0.42 } }
+    else { Build {} }
+}
+
+// Arms: 0 hangs, 90 points ahead, 180 points up. o splays out, i brings the
+// forearm across the body, r rolls the palm (0 ahead, 90 inward, 180 back) and
+// w bends the wrist toward the palm. Legs: t thigh, k shin, s splay, f foot.
+@derive(Copy) struct Pose {
+    hp: f64 = 0.0, hr: f64 = 0.0, hy: f64 = 0.0,
+    lean: f64 = 2.0, side: f64 = 0.0, twist: f64 = 0.0, nod: f64 = 2.0, turn: f64 = 0.0, tilt: f64 = 0.0,
+    la: f64 = 2.0, lo: f64 = 8.0, lb: f64 = 14.0, li: f64 = 4.0, lr: f64 = 84.0, lw: f64 = 6.0, lu: f64 = 0.0,
+    ra: f64 = 2.0, ro: f64 = 8.0, rb: f64 = 14.0, ri: f64 = 4.0, rr: f64 = 84.0, rw: f64 = 6.0, ru: f64 = 0.0,
+    lt: f64 = 4.0, lk: f64 = -4.0, ls: f64 = 4.0, lf: f64 = 0.0, rt: f64 = 0.0, rk: f64 = -8.0, rs: f64 = 4.0, rf: f64 = 0.0,
+    // Fingers: 0 flat, 1 a fist. Spread fans them. Thumb: 0 open, 1 across.
+    lc: f64 = 0.28, ld: f64 = 0.1, lh: f64 = 0.35, rc: f64 = 0.28, rd: f64 = 0.1, rh: f64 = 0.35
+}
+// A hand that must touch something. at is the point of the hand that touches,
+// in hand space: fingers run down -Y and the palm faces +Z.
+@derive(Copy) struct Goal { w: f64 = 0.0, p: V3 = V3 {}, at: V3 = V3 { y: -0.052, z: 0.017 }, o: f64 = 1.0, f: V3 = V3 { y: 1.0 }, n: V3 = V3 { z: 1.0 }, pole: V3 = V3 {} }
+// A foot on the ground. lift raises the heel about the ball, or the toe about
+// the heel when negative. air frees the toes.
+@derive(Copy) struct Foot { w: f64 = 0.0, p: V3 = V3 {}, yaw: f64 = 0.0, lift: f64 = 0.0, air: f64 = 0.0 }
+@derive(Copy) struct Face {
+    li: f64 = 0.0, lo: f64 = 0.0, ri: f64 = 0.0, ro: f64 = 0.0, // Brows, inner and outer ends.
+    lu: f64 = 1.0, ru: f64 = 1.0, low: f64 = 0.0,               // Upper lids open, lower lids up.
+    smile: f64 = 0.0, open: f64 = 0.0, wide: f64 = 0.0, round: f64 = 0.0
+}
+@derive(Copy) struct Act {
+    kind: i64 = 0, pos: V3 = V3 {}, yaw: f64 = 0.0, tum: f64 = 0.0, roll: f64 = 0.0, p: Pose = Pose {},
+    lh: Goal = Goal {}, rh: Goal = Goal {}, lf: Foot = Foot {}, rf: Foot = Foot {},
+    face: Face = Face {}, eyes: V3 = V3 {}, head: V3 = V3 {}, hw: f64 = 0.0, ew: f64 = 1.0,
+    charge: f64 = 0.0, flow: f64 = 0.0, tag: f64 = 0.0, breath: f64 = 0.0
+}
+@derive(Copy) struct Bone { p: V3 = V3 {}, r: M3 = M3 {} }
+// Bones in order: pelvis, chest, neck, head, then left and right of collarbone,
+// upper arm, forearm, hand, thigh, shin, foot and toe.
+struct Skel { kind: i64, b: Vec<Bone>, gx: f64, gy: f64, miss: f64, act: Act }
+fn bone(s: Skel, i: u64, p: V3) -> V3 { plus(s.b[i].p,turn(s.b[i].r,p)) }
+
+fn root_of(a: Act) -> M3 { join(rot_y(a.yaw),join(rot_x(a.tum),rot_z(a.roll))) }
+// The middle joint of a two-bone limb. pole says which way it may bend.
+fn hinge(a: V3, c: V3, l1: f64, l2: f64, pole: V3) -> V3 {
+    let d = minus(c,a)
+    let n = norm3(d)
+    let r = clamp(size_of(d),std.f64.abs(l1-l2)+0.002,l1+l2-0.0005)
+    let k = (l1*l1-l2*l2+r*r)/(2.0*r)
+    let s = norm3(minus(pole,times(n,dot3(pole,n))))
+    plus(a,plus(times(n,k),times(s,std.f64.sqrt(higher(0.0,l1*l1-k*k)))))
+}
+// The ankle of a planted foot, rolled about the ball or the heel.
+fn ankle_of(f: Foot, b: Build) -> V3 {
+    let y = rot_y(f.yaw)
+    let z = if f.lift > 0.0 { 0.112*b.foot } else { -0.052*b.foot }
+    plus(plus(f.p,turn(y,v3(0.0,0.0,z))),turn(join(y,rot_x(f.lift)),v3(0.0,b.ankle,-z)))
+}
+fn solve(a: Act) -> Skel {
+    let g = build_of(a.kind)
+    let p = a.p
+    let base = root_of(a)
+    let hips = join(base,join(rot_y(p.hy),join(rot_x(p.hp),rot_z(-p.hr))))
+    let miss = 0.0
+    // Planted feet pull the pelvis down before a leg could overstretch.
+    let pos = a.pos
+    for _ in 0..4 {
+        for s in [1.0f64,-1.0] {
+            let foot = if s > 0.0 { a.lf } else { a.rf }
+            if foot.w > 0.999 {
+                let d = minus(ankle_of(foot,g),plus(pos,turn(hips,v3(s*g.hip,-g.hipy,0.0))))
+                let flat = d.x*d.x+d.z*d.z
+                let full = (g.thigh+g.shin)*0.994
+                if full*full > flat {
+                    let room = -d.y-std.f64.sqrt(full*full-flat)
+                    if room > 0.0 { pos = v3(pos.x,pos.y-room,pos.z) }
+                } else { miss = higher(miss,std.f64.sqrt(flat)-full) }
+            }
+        }
+    }
+    let chest = join(hips,join(rot_y(p.twist),join(rot_x(p.lean),rot_z(-p.side))))
+    let cp = plus(pos,turn(hips,v3(0.0,g.spine,0.0)))
+    let skull = join(base,join(rot_y(p.turn),join(rot_x(p.nod),rot_z(-p.tilt))))
+    let nape = blend(chest,skull,0.5)
+    let np = plus(cp,turn(chest,v3(0.0,g.neckb,-0.006)))
+    let hp = plus(np,turn(nape,v3(0.0,g.neck,0.012)))
+    let out = Vec.filled<Bone>(20,Bone {})
+    out[0] = Bone { p: pos, r: hips }
+    out[1] = Bone { p: cp, r: chest }
+    out[2] = Bone { p: np, r: nape }
+    out[3] = Bone { p: hp, r: skull }
+    let swing = join(base,rot_y(p.hy+p.twist))
+    for j in 0..2u64 {
+        let s = if j == 0 { 1.0 } else { -1.0 }
+        let goal = if j == 0 { a.lh } else { a.rh }
+        let ua = if j == 0 { p.la } else { p.ra }
+        let uo = if j == 0 { p.lo } else { p.ro }
+        let fb = if j == 0 { p.lb } else { p.rb }
+        let fi = if j == 0 { p.li } else { p.ri }
+        let pr = if j == 0 { p.lr } else { p.rr }
+        let wb = if j == 0 { p.lw } else { p.rw }
+        let up = if j == 0 { p.lu } else { p.ru }
+        let rest = v3(s*g.shoulder,g.shy+0.035*up,-0.012)
+        let sh0 = plus(cp,turn(chest,rest))
+        let ur = join(swing,join(rot_z(s*uo),rot_x(-ua)))
+        let el0 = plus(sh0,turn(ur,v3(0.0,-g.upper,0.0)))
+        let fr = join(swing,join(rot_y(-s*fi),join(rot_z(s*uo*0.5),rot_x(-fb))))
+        let wr0 = plus(el0,turn(fr,v3(0.0,-g.fore,0.0)))
+        let side = turn(swing,v3(1.0,0.0,0.0))
+        // Free hand: palm roll, then wrist.
+        let bare = limb_frame(el0,wr0,plus(cross3(minus(el0,sh0),minus(wr0,el0)),times(side,-0.0012)))
+        let free = join(bare,join(rot_y(-s*pr),rot_x(-wb)))
+        let wish = frame_of(times(goal.f,-1.0),goal.n)
+        let hr = blend(free,wish,goal.w*goal.o)
+        let target = minus(goal.p,turn(hr,times(goal.at,g.hand)))
+        let wr1 = mix3(wr0,target,goal.w)
+        // Above shoulder height the collarbone lifts with the arm.
+        let aims = if goal.w <= 0.0 { minus(el0,sh0) } else { minus(wr1,sh0) }
+        let lifted = unit((atan2d(dot3(aims,chest.y),size_of(minus(aims,times(chest.y,dot3(aims,chest.y)))))+28.0)/95.0)
+        let hike = plus(times(chest.y,0.034*g.bulk*lifted),times(chest.x,-s*0.010*lifted))
+        sh0 = plus(sh0,hike)
+        el0 = plus(el0,hike)
+        wr0 = plus(wr0,hike)
+        wr1 = mix3(wr0,target,goal.w)
+        // The collarbone follows a long reach before the elbow may straighten.
+        let gap = minus(wr1,sh0)
+        let far = size_of(gap)/(g.upper+g.fore)
+        let give = 0.055*unit((far-0.72)/0.30)*goal.w
+        let sh = plus(sh0,times(norm3(gap),give))
+        let limit = (g.upper+g.fore)*0.995
+        let d = minus(wr1,sh)
+        let wr = if size_of(d) > limit { plus(sh,times(norm3(d),limit)) } else { wr1 }
+        if goal.w > 0.999 { miss = higher(miss,size_of(d)-limit) }
+        let pole0 = if size_of(goal.pole) > 0.01 { goal.pole } else { turn(swing,v3(s*0.55,-0.9,-0.35)) }
+        let free_pole = minus(el0,times(plus(sh0,wr0),0.5))
+        let pole = if goal.w <= 0.0 { free_pole } else { mix3(times(norm3(plus(free_pole,times(pole0,0.02))),1.0),norm3(pole0),goal.w) }
+        let el = if goal.w <= 0.0 { el0 } else { hinge(sh,wr,g.upper,g.fore,pole) }
+        let bend = plus(cross3(minus(el,sh),minus(wr,el)),times(side,-0.0012))
+        out[4+j] = Bone { p: sh, r: chest }
+        out[6+j] = Bone { p: sh, r: limb_frame(sh,el,bend) }
+        out[8+j] = Bone { p: el, r: limb_frame(el,wr,bend) }
+        out[10+j] = Bone { p: wr, r: if goal.w <= 0.0 { join(out[8+j].r,join(rot_y(-s*pr),rot_x(-wb))) } else { hr } }
+        // Legs.
+        let foot = if j == 0 { a.lf } else { a.rf }
+        let th = if j == 0 { p.lt } else { p.rt }
+        let sk = if j == 0 { p.lk } else { p.rk }
+        let so = if j == 0 { p.ls } else { p.rs }
+        let ff = if j == 0 { p.lf } else { p.rf }
+        let legs = join(base,rot_y(p.hy))
+        let h = plus(pos,turn(hips,v3(s*g.hip,-g.hipy,0.0)))
+        let kr = join(legs,join(rot_z(s*so),rot_x(-th)))
+        let kn0 = plus(h,turn(kr,v3(0.0,-g.thigh,0.0)))
+        let sr = join(legs,join(rot_z(s*so),rot_x(-sk)))
+        let an0 = plus(kn0,turn(sr,v3(0.0,-g.shin,0.0)))
+        let an1 = mix3(an0,ankle_of(foot,g),foot.w)
+        let reach = (g.thigh+g.shin)*0.997
+        let ld = minus(an1,h)
+        let an = if size_of(ld) > reach { plus(h,times(norm3(ld),reach)) } else { an1 }
+        if foot.w > 0.999 { miss = higher(miss,size_of(ld)-reach) }
+        let ahead = turn(legs,v3(s*0.10,0.0,1.0))
+        let toes = turn(rot_y(foot.yaw),v3(0.0,0.0,1.0))
+        let kn = if foot.w <= 0.0 { kn0 } else { hinge(h,an,g.thigh,g.shin,mix3(norm3(plus(minus(kn0,times(plus(h,an0),0.5)),times(ahead,0.02))),plus(ahead,times(toes,0.8)),foot.w)) }
+        let fold = plus(cross3(minus(kn,h),minus(an,kn)),times(turn(legs,v3(1.0,0.0,0.0)),0.0012))
+        out[12+j] = Bone { p: h, r: leg_frame(h,kn,fold) }
+        out[14+j] = Bone { p: kn, r: leg_frame(kn,an,fold) }
+        let loose = join(sr,rot_x(ff))
+        let firm = join(rot_y(foot.yaw),rot_x(foot.lift))
+        let fo = blend(loose,firm,foot.w)
+        out[16+j] = Bone { p: an, r: fo }
+        let curl = if foot.w > 0.5 { lerp(-higher(0.0,foot.lift),foot.lift*-0.2,foot.air) } else { -0.15*ff }
+        out[18+j] = Bone { p: plus(an,turn(fo,v3(0.0,-g.ankle+0.014,0.112*g.foot))), r: join(fo,rot_x(curl)) }
+    }
+    Skel { kind: a.kind, b: out, gx: 0.0, gy: 0.0, miss, act: a }
+}
+// -Y runs down the limb and X is the elbow's axis, so cloth and skin never spin.
+fn limb_frame(a: V3, b: V3, bend: V3) -> M3 {
+    let y = norm3(minus(a,b))
+    let x = norm3(minus(times(bend,-1.0),times(y,-dot3(bend,y))))
+    M3 { x, y, z: cross3(x,y) }
+}
+fn leg_frame(a: V3, b: V3, bend: V3) -> M3 {
+    let y = norm3(minus(a,b))
+    let x = norm3(minus(bend,times(y,dot3(bend,y))))
+    M3 { x, y, z: cross3(x,y) }
+}
+// Point the head and eyes at what each person is looking at. The neck has limits
+// and the eyes make up the rest.
+fn regard(mut s: Skel, f: f64) {
+    let a = s.act
+    let g = build_of(a.kind)
+    let base = root_of(a)
+    let brow = plus(s.b[3].p,turn(s.b[3].r,v3(0.0,0.12*g.head,0.02)))
+    let q = back(base,minus(a.head,brow))
+    let yaw = clamp(atan2d(q.x,q.z),-78.0,78.0)
+    let pitch = clamp(-atan2d(q.y,std.f64.sqrt(q.x*q.x+q.z*q.z)),-52.0,46.0)
+    let skull = join(base,join(rot_y(a.p.turn+a.hw*yaw),join(rot_x(a.p.nod+a.hw*pitch),rot_z(-a.p.tilt))))
+    let nape = blend(s.b[1].r,skull,0.5)
+    s.b[2] = Bone { p: s.b[2].p, r: nape }
+    s.b[3] = Bone { p: plus(s.b[2].p,turn(nape,v3(0.0,g.neck,0.012))), r: skull }
+    let e = back(skull,minus(a.eyes,plus(s.b[3].p,turn(skull,v3(0.0,0.12*g.head,0.06)))))
+    // Eyes are never quite still. They rest, then flick a degree or so.
+    let n = std.f64.floor(f/21.0+a.kind.to_f64()*0.37)
+    let k = ramp(f/21.0+a.kind.to_f64()*0.37-n,0.0,0.10)
+    s.gx = (clamp(atan2d(e.x,higher(0.01,e.z)),-34.0,34.0)+lerp(flick(n-1.0),flick(n),k))*a.ew
+    s.gy = (clamp(atan2d(e.y,std.f64.sqrt(e.x*e.x+e.z*e.z)),-26.0,26.0)+0.6*lerp(flick(n+6.0),flick(n+7.0),k))*a.ew
+}
+fn flick(n: f64) -> f64 { let q = std.f64.sin(n*41.379+1.57)*10378.394; 2.6*(q-std.f64.floor(q)-0.5) }
+fn eye_point(s: Skel) -> V3 { bone(s,3,v3(0.0,0.118*build_of(s.kind).head,0.085)) }
+fn palm_of(s: Skel, j: u64) -> V3 { bone(s,10+j,times(v3(0.0,-0.052,0.017),build_of(s.kind).hand)) }
+fn knuckles_of(s: Skel, j: u64) -> V3 { bone(s,10+j,times(KNUCKLE,build_of(s.kind).hand)) }
+const KNUCKLE: V3 = V3 { y: -0.103, z: 0.012 }
+
+// ---- Time. Keys are whole frames of the film. Values pass through each key in
+// one sweep and never overshoot. Stop rests on a key. Hit arrives at full speed.
+@derive(Copy, Eq) enum Way { Flow, Stop, Hit }
+@derive(Copy) struct Key { f: f64, p: Pose = Pose {}, at: V3 = V3 {}, yaw: f64 = 0.0, tum: f64 = 0.0, roll: f64 = 0.0, e: Way = .Flow }
+@derive(Copy) struct Mood { f: f64, x: Face = Face {}, e: Way = .Flow }
+
+fn flat_key(k: Key) -> Vec<f64> {
+    let p = k.p
+    [k.at.x,k.at.y,k.at.z,k.yaw,k.tum,k.roll,p.hp,p.hr,p.hy,p.lean,p.side,p.twist,p.nod,p.turn,p.tilt,p.la,p.lo,p.lb,p.li,p.lr,p.lw,p.lu,p.ra,p.ro,p.rb,p.ri,p.rr,p.rw,p.ru,p.lt,p.lk,p.ls,p.lf,p.rt,p.rk,p.rs,p.rf,p.lc,p.ld,p.lh,p.rc,p.rd,p.rh]
+}
+fn key_of(f: f64, v: Vec<f64>) -> Key {
+    let p = Pose { hp: v[6], hr: v[7], hy: v[8], lean: v[9], side: v[10], twist: v[11], nod: v[12], turn: v[13], tilt: v[14], la: v[15], lo: v[16], lb: v[17], li: v[18], lr: v[19], lw: v[20], lu: v[21], ra: v[22], ro: v[23], rb: v[24], ri: v[25], rr: v[26], rw: v[27], ru: v[28], lt: v[29], lk: v[30], ls: v[31], lf: v[32], rt: v[33], rk: v[34], rs: v[35], rf: v[36], lc: v[37], ld: v[38], lh: v[39], rc: v[40], rd: v[41], rh: v[42] }
+    Key { f, p, at: v3(v[0],v[1],v[2]), yaw: v[3], tum: v[4], roll: v[5] }
+}
+// One channel between two keys, given its neighbours.
+fn bezier(t0: f64, a: f64, t1: f64, b: f64, m0: f64, m1: f64, t: f64) -> f64 {
+    let h = t1-t0
+    let u = (t-t0)/h
+    let u2 = u*u
+    let u3 = u2*u
+    (2.0*u3-3.0*u2+1.0)*a+(u3-2.0*u2+u)*h*m0+(3.0*u2-2.0*u3)*b+(u3-u2)*h*m1
+}
+// A slope that keeps the curve monotone on both sides of a key.
+fn slope(t0: f64, a: f64, t1: f64, b: f64, t2: f64, c: f64) -> f64 {
+    let d0 = (b-a)/(t1-t0)
+    let d1 = (c-b)/(t2-t1)
+    if d0*d1 <= 0.0 { return 0.0 }
+    let w0 = 2.0*(t2-t1)+(t1-t0)
+    let w1 = (t2-t1)+2.0*(t1-t0)
+    (w0+w1)/(w0/d0+w1/d1)
+}
+// late holds each channel back by some frames, so a movement travels outward:
+// hips, ribs, shoulder, elbow, wrist, fingers.
+fn sweep(times_at: Vec<f64>, ways: Vec<Way>, rows: Vec<Vec<f64>>, now: f64, late: Vec<f64>) -> Vec<f64> {
+    let last = rows.len()-1
+    let out = Vec.with_capacity<f64>(rows[0].len())
+    for c in 0..rows[0].len() {
+        let t = if late.len() > c { now-late[c] } else { now }
+        if t <= times_at[0] { out.push(rows[0][c]); continue }
+        if t >= times_at[last] { out.push(rows[last][c]); continue }
+        let i: u64 = 0
+        while times_at[i+1] <= t { i = i+1 }
+        let a = rows[i][c]
+        let b = rows[i+1][c]
+        let d = (b-a)/(times_at[i+1]-times_at[i])
+        let m0 = if i == 0 || ways[i] == .Stop { 0.0 } else if ways[i] == .Hit { 0.4*d } else { slope(times_at[i-1],rows[i-1][c],times_at[i],a,times_at[i+1],b) }
+        let m1 = if ways[i+1] == .Hit { 2.0*d } else if i+1 == last || ways[i+1] == .Stop { 0.0 } else { slope(times_at[i],a,times_at[i+1],b,times_at[i+2],rows[i+2][c]) }
+        out.push(bezier(times_at[i],a,times_at[i+1],b,m0,m1,t))
+    }
+    out
+}
+fn play(keys: Vec<Key>, t: f64) -> Key {
+    let at = Vec.new<f64>()
+    let ways = Vec.new<Way>()
+    let rows = Vec.new<Vec<f64>>()
+    for k in keys { at.push(k.f); ways.push(k.e); rows.push(flat_key(k)) }
+    key_of(t,sweep(at,ways,rows,t,[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.4,0.8,0.8,1.0,1.8,1.8,2.2,1.2,1.2,2.4,2.4,3.2,3.8,0.8,1.2,1.2,2.4,2.4,3.2,3.8,0.8,0.0,0.7,0.0,1.6,0.0,0.7,0.0,1.6,4.2,4.2,4.0,4.2,4.2,4.0]))
+}
+fn feel(keys: Vec<Mood>, t: f64) -> Face {
+    let at = Vec.new<f64>()
+    let ways = Vec.new<Way>()
+    let rows = Vec.new<Vec<f64>>()
+    for k in keys { let x = k.x; at.push(k.f); ways.push(k.e); rows.push([x.li,x.lo,x.ri,x.ro,x.lu,x.ru,x.low,x.smile,x.open,x.wide,x.round]) }
+    let v = sweep(at,ways,rows,t,[])
+    Face { li: v[0], lo: v[1], ri: v[2], ro: v[3], lu: v[4], ru: v[5], low: v[6], smile: v[7], open: v[8], wide: v[9], round: v[10] }
+}
+@derive(Copy) struct Dot { f: f64, p: V3, e: Way = .Flow }
+// A point that moves through keys: eyelines, hand targets, cameras.
+fn glide(keys: Vec<Dot>, t: f64) -> V3 {
+    let at = Vec.new<f64>()
+    let ways = Vec.new<Way>()
+    let rows = Vec.new<Vec<f64>>()
+    for k in keys { at.push(k.f); ways.push(k.e); rows.push([k.p.x,k.p.y,k.p.z]) }
+    let v = sweep(at,ways,rows,t,[])
+    v3(v[0],v[1],v[2])
+}
+fn curve(keys: Vec<(f64,f64)>, t: f64) -> f64 {
+    let at = Vec.new<f64>()
+    let ways = Vec.new<Way>()
+    let rows = Vec.new<Vec<f64>>()
+    for k in keys { at.push(k.0); ways.push(Way.Flow); rows.push([k.1]) }
+    sweep(at,ways,rows,t,[])[0]
+}
+
+// ---- Feet. A foot rests on its spot until the next step begins.
+@derive(Copy) struct Step { a: f64, b: f64, p: V3, yaw: f64 = 90.0, up: f64 = 0.07, roll: f64 = 1.0, kick: f64 = 0.0 }
+fn tread(first: V3, yaw: f64, steps: Vec<Step>, t: f64) -> Foot {
+    let from = first
+    let facing = yaw
+    let landed = -1000.0
+    let rolled = 0.0
+    for s in steps {
+        // The heel peels up over the last frames before the step.
+        let peel = lower(6.0,(s.b-s.a)*0.5)
+        if t < s.a {
+            let off = ease(t,s.a-peel,s.a)*34.0*s.roll
+            let strike = -15.0*rolled*(1.0-ramp(t,landed,landed+3.0))
+            return Foot { w: 1.0, p: from, yaw: facing, lift: if off > 0.0 { off } else { strike } }
+        }
+        if t < s.b {
+            let u = ramp(t,s.a,s.b)
+            // In a run the heel snaps up behind first, then the knee drives through.
+            let w = clamp((u-0.10*lower(1.0,s.kick*5.0))/(1.0-0.10*lower(1.0,s.kick*5.0)),0.0,1.0)
+            let v = w*w*(3.0-2.0*w)
+            let heel = s.kick*std.f64.pow(std.f64.sin(3.14159265*std.f64.pow(u,0.62)),1.4)
+            let arc = std.f64.sin(3.14159265*std.f64.pow(u,0.85))
+            let high = higher(from.y,s.p.y)-lerp(from.y,s.p.y,v)
+            let pitch = s.roll*(if u < 0.55 { lerp(34.0,4.0,ease(u,0.0,0.55)) } else { lerp(4.0,-15.0,ease(u,0.55,1.0)) })
+            let at = mix3(from,s.p,v)
+            return Foot { w: 1.0, p: v3(at.x,at.y+s.up*arc+high*arc+heel,at.z), yaw: lerp(facing,s.yaw,v), lift: pitch+(if s.kick > 0.0 { 46.0*heel/s.kick*lower(1.0,s.kick*5.0) } else { 0.0 }), air: std.f64.sin(3.14159265*u) }
+        }
+        from = s.p
+        facing = s.yaw
+        landed = s.b
+        rolled = s.roll
+    }
+    Foot { w: 1.0, p: from, yaw: facing, lift: -15.0*rolled*(1.0-ramp(t,landed,landed+3.0)) }
+}
+fn rest(p: V3, yaw: f64) -> Foot { Foot { w: 1.0, p, yaw } }

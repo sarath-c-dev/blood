@@ -1,0 +1,153 @@
+namespace zero
+
+// The saffron rain cape: 11 points across and 13 down, simulated in the world.
+// Two clips and the collar hold it. The hem is cut on a slant and split left of
+// centre. fold is its length: 0.40 folded up for work, 1 let down.
+const COLS: i64 = 11
+const ROWS: i64 = 13
+const DROP: f64 = 0.100
+struct Cloth { at: Vec<V3>, speed: Vec<V3>, pins: Vec<V3>, fold: f64 }
+// How the air behaves here, and anyone else the cloth must keep clear of.
+@derive(Copy) struct Air { wind: V3 = V3 {}, drag: f64 = 2.3, pull: f64 = 9.0, floor: f64 = 0.0, fold: f64 = 0.40, behind: f64 = 0.05, still: bool = false, wall: f64 = 900000.0 }
+// A corner somebody is holding.
+@derive(Copy) struct Pin { i: u64, p: V3 }
+@derive(Copy) struct Rod { a: V3, b: V3, r: f64 }
+
+fn clips(s: Skel) -> Vec<V3> {
+    let out = Vec.new<V3>()
+    for c in 0..COLS {
+        let w = c.to_f64()/5.0-1.0
+        let q = std.f64.abs(w)
+        out.push(bone(s,1,v3(w*0.158,0.352-0.030*q*q,-0.086+0.090*q*q*q)))
+    }
+    out
+}
+fn drop_of(c: i64) -> f64 { DROP*(0.90+0.022*c.to_f64()) }
+fn wide(r: i64, fold: f64) -> f64 { 0.2*(0.158+(0.16+0.20*fold)*std.f64.pow(r.to_f64()/12.0,0.75)) }
+fn rods(s: Skel) -> Vec<Rod> {
+    let b = s.b
+    [Rod { a: b[0].p, b: bone(s,1,v3(0.0,0.24,0.0)), r: 0.142 }, Rod { a: bone(s,1,v3(0.0,0.24,0.0)), b: b[3].p, r: 0.092 }, Rod { a: b[3].p, b: bone(s,3,v3(0.0,0.15,-0.01)), r: 0.115 },
+     Rod { a: b[12].p, b: b[14].p, r: 0.105 }, Rod { a: b[13].p, b: b[15].p, r: 0.105 }, Rod { a: b[14].p, b: b[16].p, r: 0.082 }, Rod { a: b[15].p, b: b[17].p, r: 0.082 },
+     Rod { a: b[6].p, b: b[8].p, r: 0.060 }, Rod { a: b[7].p, b: b[9].p, r: 0.060 }, Rod { a: b[8].p, b: b[10].p, r: 0.050 }, Rod { a: b[9].p, b: b[11].p, r: 0.050 }]
+}
+fn hang(s: Skel, more: Vec<Rod>, drift: V3, air: Air, clock: f64) -> Cloth {
+    let top = clips(s)
+    let back = times(s.b[1].r.z,-1.0)
+    let side = s.b[1].r.x
+    let at = Vec.new<V3>()
+    let speed = Vec.new<V3>()
+    for r in 0..ROWS {
+        for c in 0..COLS {
+            let w = c.to_f64()/5.0-1.0
+            let k = r.to_f64()*drop_of(c)*air.fold
+            at.push(plus(plus(top[c.to_u64()],times(side,w*(wide(r,air.fold)-wide(0,air.fold))*5.0)),plus(times(back,k*0.35+air.behind*lower(1.0,r.to_f64()/3.0)+0.03*lower(1.0,r.to_f64())),v3(0.0,-k*0.90,0.0))))
+            speed.push(v3(0.0,0.0,0.0))
+        }
+    }
+    let cloth = Cloth { at, speed, pins: top.clone(), fold: air.fold }
+    let felt = Air { wind: minus(air.wind,drift), ..air }
+    for i in 0..60 { step(mut cloth,top,rods(s),more,[],felt,1.0/60.0,clock-1.0+i.to_f64()/60.0) }
+    for i in 0..cloth.speed.len() { cloth.speed[i] = plus(cloth.speed[i],drift) }
+    cloth
+}
+fn step(mut cloth: Cloth, top: Vec<V3>, mine: Vec<Rod>, more: Vec<Rod>, held: Vec<Pin>, air: Air, dt: f64, clock: f64) {
+    let force = size_of(air.wind)
+    let old = cloth.at.clone()
+    cloth.fold = air.fold
+    for r in 0..ROWS {
+        for c in 0..COLS {
+            let i = (r*COLS+c).to_u64()
+            if r == 0 { cloth.at[i] = top[i] } else {
+                let rf = r.to_f64()
+                let cf = c.to_f64()
+                let gust = if air.still { 1.0 } else { 0.80+0.34*std.f64.sin(clock*3.3+cf*0.30-rf*0.42)+0.22*std.f64.sin(clock*8.1-rf*0.8+cf*0.55) }
+                let flutter = if air.still { 0.0 } else { force*0.26*std.f64.sin(clock*12.0-rf*0.95+cf*0.75) }
+                let v = cloth.speed[i]
+                let push = v3(air.wind.x*gust-v.x+flutter*0.4,air.wind.y*gust-v.y+flutter*0.55,air.wind.z*gust-v.z+flutter)
+                cloth.at[i] = plus(old[i],times(plus(v,times(plus(times(push,air.drag),v3(0.0,-air.pull,0.0)),dt)),dt))
+            }
+        }
+    }
+    for pass in 0..10 {
+        for r in 1..ROWS {
+            for c in 0..COLS {
+                let i = (r*COLS+c).to_u64()
+                let d = drop_of(c)*air.fold
+                tie(mut cloth.at,i-COLS.to_u64(),i,d,r == 1)
+                // The split: nothing joins the two tails below the eighth row.
+                if c > 0 && !(c == 7 && r > 7 && air.fold > 0.7) { tie(mut cloth.at,i-1,i,wide(r,air.fold),false) }
+            }
+        }
+        for h in held { cloth.at[h.i] = h.p }
+        if pass%3 == 2 || pass == 9 {
+            for r in 1..ROWS {
+                for c in 0..COLS {
+                    let i = (r*COLS+c).to_u64()
+                    let q = cloth.at[i]
+                    for k in mine { q = clear_of(q,k.a,k.b,k.r) }
+                    for k in more { q = clear_of(q,k.a,k.b,k.r) }
+                    if q.x > air.wall { q = v3(air.wall,q.y,q.z) }
+                    cloth.at[i] = if q.y < air.floor+0.012 { v3(lerp(q.x,old[i].x,0.3),air.floor+0.012,lerp(q.z,old[i].z,0.3)) } else { q }
+                }
+            }
+        }
+    }
+    for h in held { cloth.at[h.i] = h.p }
+    // Cloth is slack or taut, never elastic.
+    for r in 1..ROWS {
+        for c in 0..COLS {
+            let i = (r*COLS+c).to_u64()
+            let up = cloth.at[i-COLS.to_u64()]
+            let d = minus(cloth.at[i],up)
+            let l = size_of(d)
+            let most = drop_of(c)*air.fold*1.12
+            if l > most { cloth.at[i] = plus(up,times(d,most/l)) }
+        }
+    }
+    for i in 0..cloth.at.len() {
+        let v = times(minus(cloth.at[i],old[i]),0.990/dt)
+        let s = size_of(v)
+        // In still air it may not whip faster than a throw, measured from him.
+        let rel = minus(v,air.wind)
+        let fast = size_of(rel)
+        cloth.speed[i] = if air.still && fast > 13.0 { plus(air.wind,times(rel,13.0/fast)) } else if s > 60.0 { times(v,60.0/s) } else { v }
+    }
+}
+fn tie(mut at: Vec<V3>, i: u64, j: u64, rest: f64, pinned: bool) {
+    let d = minus(at[j],at[i])
+    let l = higher(size_of(d),0.0001)
+    let k = (l-rest)/l
+    if pinned { at[j] = minus(at[j],times(d,k)) } else {
+        at[i] = plus(at[i],times(d,0.5*k))
+        at[j] = minus(at[j],times(d,0.5*k))
+    }
+}
+fn clear_of(p: V3, a: V3, b: V3, radius: f64) -> V3 {
+    let ab = minus(b,a)
+    let ap = minus(p,a)
+    let u = unit(dot3(ap,ab)/higher(dot3(ab,ab),0.0001))
+    let near = plus(a,times(ab,u))
+    let out = minus(p,near)
+    let l = size_of(out)
+    if l >= radius { p } else if l < 0.001 { plus(near,v3(0.0,0.0,-radius)) } else { plus(near,times(out,radius/l)) }
+}
+// Where the story jumps in time, the cape starts again. Nowhere else.
+fn fresh(s: i64) -> bool { s == 300 || s == 480 || s == 840 || s == 1530 || s == 1680 || s == 1830 || s == 1980 || s == 2310 || s == 2460 || s == 2760 || s == 2910 || s == 3510 || s == 4200 || s == 4350 || s == 4500 }
+fn air_at(s: i64) -> Air {
+    let t = s.to_f64()/30.0
+    let f = s.to_f64()
+    // Thin air: no wind, hardly any drag, and folds that carry on moving.
+    if s >= 2910 && s < 4200 {
+        // The cloth drifts back to its own shape behind him, wherever he is pushed.
+        let p = if s < 3510 { times(minus(prowl_at(f+1.0),prowl_at(f-1.0)),15.0) } else { times(minus(stand_at(f+1.0),stand_at(f-1.0)),15.0) }
+        let hard = s >= 3714 && s < 3800 || s >= 4100 && s < 4140
+        let follow = if hard { 1.0 } else if s < 2990 { 0.0 } else if s < 3096 { 0.9 } else if s < 3140 { 0.3 } else if s >= 3540 && s < 3578 { 0.45 } else { 0.94 }
+        return Air { wind: plus(times(p,follow),if s >= 3556 && s < 3600 || hard { v3(-5.5,-2.4,-0.6) } else { v3(-2.5,-1.5,0.1*std.f64.sin(f*0.04)) }), drag: if s < 2990 { 0.5 } else if s >= 3556 && s < 3600 { 1.9 } else if hard { 3.4 } else { 0.95 }, pull: if s >= 2988 && s < 3097 { 3.4 } else { 0.7 }, floor: -9000.0, fold: 1.0, still: true, wall: if s >= 3640 && s < 4150 { face_x(f)-0.10 } else { 900000.0 } }
+    }
+    if s >= 2760 && s < 2910 { return Air { wind: v3(0.0,0.0,0.0), drag: 2.0*(1.0-0.5*ease(f,2880.0,2909.0)), floor: -900.0, fold: 1.0 } }
+    if s >= 4500 { return Air { wind: v3(0.3*std.f64.sin(t*1.1),0.25*std.f64.sin(t*1.6),0.3*std.f64.sin(t*0.8)), drag: 2.0, pull: 6.0, floor: -900.0, fold: 1.0, behind: 0.46 } }
+    // A breeze off the sea keeps it off his face while he crouches over the tin.
+    if s >= 1830 && s < 1980 { let g = ease(f,1874.0,1884.0); return Air { wind: v3(0.5*std.f64.sin(t*0.9)-9.5*g,2.0*g,0.35+0.3*std.f64.sin(t*1.7)-0.8*g), drag: 2.3+0.9*g } }
+    let fold = if s < 840 { lerp(0.40,1.0,ease(f,572.0,588.0)) } else if s < 2310 { 0.40 } else { 1.0 }
+    Air { wind: v3(0.5*std.f64.sin(t*0.9),0.0,0.35+0.3*std.f64.sin(t*1.7)), fold, floor: if s < 560 || s >= 2664 && s < 2760 { -4.0 } else { 0.0 } }
+}
